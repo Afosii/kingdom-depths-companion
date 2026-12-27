@@ -1,0 +1,14 @@
+{
+  "key.category.kingdomdepths.keys": "Kingdom Depths",
+  "key.kingdomdepths.ability1": "Ability 1",
+  "key.kingdomdepths.ability2": "Ability 2",
+  "key.kingdomdepths.ability3": "Ability 3",
+  "key.kingdomdepths.ability4": "Ability 4",
+  "key.kingdomdepths.potion": "Drink a healing draught",
+  "key.kingdomdepths.codex": "Open the Codex",
+  "key.kingdomdepths.map": "Floor map",
+  "key.kingdomdepths.layout": "Move and resize the HUD",
+  "screen.kingdomdepths.map": "Floor map",
+  "screen.kingdomdepths.layout": "HUD layout",
+  "screen.kingdomdepths.keys": "Keys"
+}

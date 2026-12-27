@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "kingdomdepths",
+  "version": "${version}",
+  "name": "Kingdom Depths Companion",
+  "description": "A skill bar with its own keys, a minimap, life and resource orbs and rarity colours for the Kingdom Depths dungeons.",
+  "authors": ["Afosiio"],
+  "contact": {
+    "sources": "https://github.com/Afosii/kingdom-depths-companion",
+    "issues": "https://github.com/Afosii/kingdom-depths-companion/issues"
+  },
+  "license": "MIT",
+  "icon": "assets/kingdomdepths/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.afosiio.depths.Companion"]
+  },
+  "mixins": ["kingdomdepths.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "~26.1",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
