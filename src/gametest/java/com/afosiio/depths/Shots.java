@@ -98,6 +98,34 @@ public final class Shots implements FabricClientGameTest {
       this.hear(c, "'k':'cast','id':'kd_mage_lightwoven_ward','e':'fire','w':ME,'t':5");
       this.hear(c, "'k':'orbit','e':'holy','w':ME,'n':2,'r':3,'t':6");
       this.shoot(c, "fx_ward", 12, 20);
+      c.waitTicks(120);
+      this.classes(c);
+   }
+
+   // the other three classes
+   private void classes(ClientGameTestContext c) {
+      c.runOnClient(mc -> {
+         Depths.allEffects = true;
+         mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+      });
+      this.cast(c, "kd_warrior_sundering_strike", "'r':4", 0, 1);
+      this.cast(c, "kd_warrior_earthsplitter", "'r':8", 5, 8);
+      this.cast(c, "kd_warrior_gatehouse_roar", "'r':12", 3);
+      this.cast(c, "kd_warrior_harrowing_chains", "'r':10", 3, 3);
+      this.cast(c, "kd_warrior_last_stand_of_valdris", "'t':3", 10, 20);
+      this.cast(c, "kd_ranger_hawkcall", "'q':[0,0,8]", 3, 3, 3);
+      this.cast(c, "kd_ranger_farstrike", "'r':20", 8, 8);
+      this.cast(c, "kd_necromancer_reap", "'r':4", 0, 1);
+      this.cast(c, "kd_necromancer_blood_tide", "'r':10", 4, 6);
+      this.cast(c, "kd_necromancer_marrow_cage", "'q':[0,0,8],'r':4,'t':3", 8, 12);
+      c.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+      this.cast(c, "kd_warrior_iron_bulwark", "'t':3", 12);
+   }
+
+   private void cast(ClientGameTestContext c, String id, String more, int... after) {
+      this.hear(c, "'k':'cast','id':'" + id + "','e':'" + (id.contains("necromancer") ? "shadow" : "physical") + "','w':ME,'p':[0,0,0],'y':0," + more);
+      this.shoot(c, "fx_" + id.substring(3), after);
+      c.waitTicks(70);
    }
 
    // like the server would, but with places seen from the player

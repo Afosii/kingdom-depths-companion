@@ -19,6 +19,10 @@ final class Cast implements Fx.Show {
       this.size = size;
    }
 
+   static void flash(Hue e, int who, double size) {
+      Fx.show(new Cast(e, who, size));
+   }
+
    static void of(String id, Hue e, int who, double t) {
       switch (id) {
          case "kd_mage_lumen_darts" -> Fx.show(new Cast(e, who, 0.45));

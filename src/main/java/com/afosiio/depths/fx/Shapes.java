@@ -117,6 +117,93 @@ final class Shapes {
       }
    }
 
+   // a tapering, bending rod through `n` points (x y z x y z ...), like a rib, a finger or a chain's link
+   static void tube(Pen pen, int kind, double heat, double[] p, int n, double w0, double w1, int sides, int seed, int argb) {
+      double[][] was = null;
+      pen.kind(kind, seed).args(heat, 0);
+      double ax = 0, ay = 0, az = 0;
+      for (int i = 0; i < n; i++) {
+         int a = Math.max(0, i - 1) * 3, b = Math.min(n - 1, i + 1) * 3, o = i * 3;
+         double dx = p[b] - p[a], dy = p[b + 1] - p[a + 1], dz = p[b + 2] - p[a + 2], m = Math.max(1e-6, Math.sqrt(dx * dx + dy * dy + dz * dz));
+         dx /= m;
+         dy /= m;
+         dz /= m;
+         if (i == 0) {                               // any direction across it will do, and it's carried along
+            ax = Math.abs(dy) > 0.9 ? 1 : 0;
+            ay = ax == 0 ? 1 : 0;
+         }
+
+         double k = ax * dx + ay * dy + az * dz;
+         ax -= dx * k;
+         ay -= dy * k;
+         az -= dz * k;
+         double l = Math.max(1e-6, Math.sqrt(ax * ax + ay * ay + az * az));
+         ax /= l;
+         ay /= l;
+         az /= l;
+         double bx = dy * az - dz * ay, by = dz * ax - dx * az, bz = dx * ay - dy * ax, f = i / (double)(n - 1), w = w0 + (w1 - w0) * f;
+         double[][] ring = new double[sides + 1][];
+         for (int j = 0; j <= sides; j++) {
+            double t = Math.PI * 2 * (j % sides) / sides, c = Math.cos(t) * w, s = Math.sin(t) * w;
+            ring[j] = new double[]{p[o] + ax * c + bx * s, p[o + 1] + ay * c + by * s, p[o + 2] + az * c + bz * s};
+         }
+
+         if (was != null) {
+            for (int j = 0; j < sides; j++) {
+               pen.facet(Layer.SOLID, was[j], was[j + 1], ring[j + 1], ring[j], (i - 1) * 2.0 / (n - 1) - 1, f * 2 - 1, argb);
+            }
+         }
+
+         was = ring;
+      }
+   }
+
+   // a broken block of stone (or a bone spike) sticking out of the ground along the unit vector `d`
+   static void slab(Pen pen, int kind, double heat, double x, double y, double z, double[] d, double len, double w, double turn, int seed, int argb) {
+      if (len < 0.03) {
+         return;
+      }
+
+      Random q = new Random(seed);
+      int sides = kind == Kind.BONE ? 5 : 4;
+      double shoulder = kind == Kind.BONE ? 0.45 : 0.82, tip = kind == Kind.BONE ? 0.04 : 0.45;
+      double ax = Math.cos(turn), az = Math.sin(turn), k = ax * d[0] + az * d[2], ay = -k * d[1];
+      ax -= k * d[0];
+      az -= k * d[2];
+      double n = Math.max(1e-6, Math.sqrt(ax * ax + ay * ay + az * az));
+      ax /= n;
+      ay /= n;
+      az /= n;
+      double bx = d[1] * az - d[2] * ay, by = d[2] * ax - d[0] * az, bz = d[0] * ay - d[1] * ax;
+      double[][][] rings = new double[3][sides + 1][];
+      for (int i = 0; i < sides; i++) {
+         double t = Math.PI * 2 * i / sides + q.nextDouble() * 0.5, g = 0.8 + q.nextDouble() * 0.45, up = q.nextDouble() * 0.18;
+         for (int j = 0; j < 3; j++) {
+            double h = j == 0 ? 0 : len * (j == 1 ? shoulder - up : 1 - up * 0.8), r = w * g * (j == 0 ? 1.08 : j == 1 ? 0.92 : tip), c = Math.cos(t) * r, s = Math.sin(t) * r * 0.75;
+            rings[j][i] = new double[]{x + d[0] * h + ax * c + bx * s, y + d[1] * h + ay * c + by * s, z + d[2] * h + az * c + bz * s};
+         }
+      }
+
+      pen.kind(kind, seed & 0x7FFF).args(heat, 0);
+      for (int j = 0; j < 3; j++) {
+         rings[j][sides] = rings[j][0];
+      }
+
+      for (int i = 0; i < sides; i++) {
+         pen.facet(Layer.SOLID, rings[0][i], rings[0][i + 1], rings[1][i + 1], rings[1][i], -1, 0.2, argb);
+         pen.facet(Layer.SOLID, rings[1][i], rings[1][i + 1], rings[2][i + 1], rings[2][i], 0.2, 1, argb);
+      }
+
+      if (sides == 4) {
+         pen.facet(Layer.SOLID, rings[2][0], rings[2][1], rings[2][2], rings[2][3], 0.6, 1, argb);
+      }
+   }
+
+   static double[] unit(double x, double y, double z) {
+      double n = Math.max(1e-6, Math.sqrt(x * x + y * y + z * z));
+      return new double[]{x / n, y / n, z / n};
+   }
+
    static double ease(double t) {
       double k = Math.max(0, Math.min(1, t));
       return 1 - (1 - k) * (1 - k) * (1 - k);
