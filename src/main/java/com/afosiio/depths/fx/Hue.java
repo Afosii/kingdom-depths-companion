@@ -10,6 +10,18 @@ record Hue(String name, int core, int mid, int edge, int smoke) {
    static final Hue POISON = new Hue("poison", 0xE6FFB4, 0x7EDB34, 0x2C8A1C, 0x2A3A18);
    static final Hue PLAIN = new Hue("physical", 0xFFF6E4, 0xE0CDAE, 0x9A7F5C, 0x6A6056);
 
+   // what the classes use when no element is in play
+   static final Hue STEEL = new Hue("steel", 0xFFFFFF, 0xCBD8EA, 0x7088A8, 0x6A6056);
+   static final Hue VALOR = new Hue("valor", 0xFFF6D0, 0xFFB43C, 0xE0581A, 0x5A4632);
+   static final Hue WILD = new Hue("wild", 0xF6FFE0, 0xA2E868, 0x3A9A4C, 0x5C6848);
+   static final Hue HUNT = new Hue("hunt", 0xF0FFFA, 0x74F0D2, 0x1F9AA0, 0x35504E);
+   static final Hue SOUL = new Hue("soul", 0xF0FFEA, 0x7CF2AE, 0x1F8F6B, 0x16241E);
+   static final Hue BLOOD = new Hue("blood", 0xFF9C90, 0xC8141C, 0x64060E, 0x24080A);
+
+   Hue or(Hue own) {
+      return this == PLAIN ? own : this;
+   }
+
    static Hue of(String element) {
       return switch (element == null ? "" : element) {
          case "fire" -> FIRE;

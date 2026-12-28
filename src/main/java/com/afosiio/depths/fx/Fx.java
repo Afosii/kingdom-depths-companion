@@ -72,6 +72,7 @@ public final class Fx {
       STARS.clear();
       DOTS.clear();
       STONE.clear();
+      Acts.clear();
       shake = 0;
    }
 
@@ -79,6 +80,19 @@ public final class Fx {
       if (SHOWS.size() + FRESH.size() < 400) {
          FRESH.add(s);
       }
+   }
+
+   static void later(double secs, Runnable then) {
+      double[] t = {0};
+      show((pen, dt) -> {
+         t[0] += dt;
+         if (t[0] < secs) {
+            return true;
+         }
+
+         then.run();
+         return false;
+      });
    }
 
    static <T extends Show> List<T> showing(Class<T> type) {
@@ -207,6 +221,16 @@ public final class Fx {
             show(new Star(d, () -> STARS.getOrDefault(d.getId(), Hue.HOLY)));
          } else if (name.equals("tempest_spire")) {
             show(new Spire(d));
+         } else if (Depths.allEffects) {
+            switch (name) {
+               case "arrow" -> show(new Trail(d, Hue.HUNT, 0.12, false));
+               case "thorn" -> show(new Trail(d, Hue.WILD, 0.11, false));
+               case "bone_lance" -> show(new Trail(d, Hue.SOUL, 0.26, true));
+               case "great_arrow" -> show(new Trail(d, Hue.HUNT, 0.3, true));
+               case "warbanner", "briar_sentinel", "trap", "grave_hand" -> show(new Planted(d, name));
+               default -> {
+               }
+            }
          }
       }
 
@@ -226,6 +250,7 @@ public final class Fx {
 
       return switch (n) {
          case "dart", "fireball", "star", "rift", "ring_frost", "spikes_frost", "ward", "sigil_frost", "icicle", "sigil_fire", "meteor", "ring_fire" -> true;
+         case "slash_steel", "slash_shadow", "roar", "whirl", "spikes_stone", "spikes_bone", "crater", "chains", "sigil_target", "sigil_hunt", "sigil_hex", "sigil_grave", "rib", "blood_wave" -> Depths.allEffects;
          default -> n.startsWith("bolt_") && !n.equals("bolt_physical");
       };
    }
@@ -241,7 +266,12 @@ public final class Fx {
       Hue e = Hue.of(o.has("e") ? o.get("e").getAsString() : "");
       double r = o.has("r") ? o.get("r").getAsDouble() : 0, t = o.has("t") ? o.get("t").getAsDouble() : 0;
       int who = o.has("w") ? o.get("w").getAsInt() : -1;
-      switch (o.get("k").getAsString()) {
+      String kind = o.get("k").getAsString();
+      if (Depths.allEffects && Acts.hear(kind, o, e, p, q, r, t, who)) {
+         return;
+      }
+
+      switch (kind) {
          case "cast" -> Cast.of(o.get("id").getAsString(), e, who, t);
          case "burst" -> burst(e, p, Math.max(0.4, Math.min(14, r)));
          case "arc" -> show(new Arc(e, near(p), q));

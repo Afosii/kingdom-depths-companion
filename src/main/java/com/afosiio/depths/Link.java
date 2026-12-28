@@ -61,6 +61,7 @@ public final class Link {
          Depths.reset();
          Fx.reset();
          Depths.effects = o.has("fx");
+         Depths.allEffects = Depths.effects && o.get("fx").getAsInt() >= 2;
          Depths.on = o.get("on").getAsBoolean() && o.get("p").getAsInt() == PROTOCOL;
       }));
       ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> forget());
@@ -108,7 +109,7 @@ public final class Link {
 
    // tells the server whether we draw the spells or it should go on doing that with particles
    public static void effects(boolean ours) {
-      act("fx", ours ? 1 : 0);
+      act("fx", !ours ? 0 : Depths.allEffects ? 2 : 1);
    }
 
    static void act(String what, int n) {

@@ -150,6 +150,17 @@ vec4 sigil(float t, vec2 seed) {
         vec2 q = r * vec2(cos(k), sin(k));
         s += (line(q.y, 0.012) + line(q.y - (q.x - 0.3) * 0.6, 0.009) * step(0.3, q.x) * step(q.x, 0.46) + line(q.y - (q.x - 0.45) * 0.6, 0.009) * step(0.45, q.x) * step(q.x, 0.56)) * step(r, 0.62);
         s += line(star(uv, 6.0, 0.2, spin), 0.01);
+    } else if (which == 3) {
+        float w = TAU / 4.0, k = abs(mod(a + spin + w * 0.5, w) - w * 0.5);
+        vec2 q = r * vec2(cos(k), sin(k));                       // four arrowheads pointing in, a cross in the middle
+        s += (line(q.y - (q.x - 0.34) * 0.55, 0.014) * step(0.34, q.x) + line(q.y - (q.x - 0.42) * 0.55, 0.009) * step(0.42, q.x) + line(q.y, 0.007) * step(0.42, q.x)) * step(r, 0.64);
+        s += line(q.y, 0.012) * step(0.06, r) * step(r, 0.17) + line(r - 0.23, 0.009);
+    } else if (which == 4) {
+        float w = TAU / 7.0, k = abs(mod(a + spin + w * 0.5, w) - w * 0.5);
+        vec2 q = r * vec2(cos(k), sin(k));                       // seven thorns around an open eye
+        s += (line(q.y - (0.62 - q.x) * 0.42, 0.011) * step(0.36, q.x) + line(q.x - 0.36, 0.008) * step(q.y, 0.11)) * step(r, 0.64);
+        vec2 e = abs(uv);
+        s += line(length(vec2(e.x, e.y + 0.18)) - 0.30, 0.012) * step(r, 0.34) + smoothstep(0.09, 0.06, r);
     } else {
         s += line(star(uv, 4.0, 0.463, spin), 0.01) * step(r, 0.655) + line(star(uv, 4.0, 0.463, spin + TAU / 8.0), 0.01) * step(r, 0.655) + line(r - 0.42, 0.007);
         s += line(star(uv, 4.0, 0.2, -spin * 1.6), 0.012) * step(r, 0.42);
@@ -275,6 +286,136 @@ vec4 rock(float t, vec2 seed) {
     return vec4(stone + heat(clamp(crack, 0.0, 1.0)) * crack * 1.1, 1.0);
 }
 
+// the path of a blade: a crescent that is swept from one side to the other. arg.x: how far (0..1, on to 2 as it fades),
+// arg.y: half its angle
+vec4 slash(float t, vec2 seed) {
+    float r = length(uv), a = atan(uv.x, uv.y);
+    float k = (a + arg.y) / (2.0 * arg.y);                       // 0 where it begins, 1 where it ends
+    if (k < 0.0 || k > 1.0) {
+        return vec4(0.0);
+    }
+    float head = min(arg.x, 1.0) * 1.04, tail = max(0.0, arg.x - 1.0) * 1.1;
+    float behind = head - k;
+    float swept = smoothstep(0.0, 0.025, behind) * smoothstep(tail - 0.02, tail + 0.35, k + 0.02);
+    float thick = 0.56 * pow(sin(3.14159 * clamp(k, 0.0, 1.0)), 0.55) + 0.02;
+    float in_ = (0.97 - r) / thick;                              // 0 at the edge, 1 at the inner side
+    float body = smoothstep(-0.03, 0.02, in_) * smoothstep(1.0, 0.15, in_);
+    float hair = 0.35 + 0.9 * noise(vec2(r * 46.0 + seed.x, a * 1.7 + seed.y)) * noise(vec2(r * 17.0, a * 2.3 - t * 2.0) + seed);
+    float edge = exp(-abs(in_ - 0.05) * 16.0);
+    float lead = exp(-max(0.0, behind) * 9.0);
+    float i = swept * body * (hair * (0.45 + 0.75 * lead) + edge * 0.9);
+    vec3 c = tint.rgb * i * 1.15 + mix(tint.rgb, vec3(1.0), 0.88) * swept * body * (edge * (0.55 + lead) + lead * lead * 0.6);
+    return vec4(c, i * 0.12);
+}
+
+// split ground. arg.x: how far the cracks have run, arg.y: half the angle they run into (over 3: all around)
+vec4 quake(float t, vec2 seed) {
+    float r = length(uv), a = atan(uv.x, uv.y);
+    float side = arg.y > 3.0 ? 1.0 : smoothstep(arg.y + 0.10, arg.y - 0.16, abs(a) - (noise(vec2(r * 9.0, seed.x)) - 0.5) * 0.35);
+    float wob = (fbm(uv * 3.2 + seed) - 0.5) * 0.55;
+    float ray = 0.0;
+    for (int i = 0; i < 2; i++) {
+        float n = i == 0 ? 9.0 : 17.0, w = TAU / n;
+        float g = a + wob * (0.7 + float(i) * 0.5) + seed.x, id = floor(g / w);
+        float off = abs(fract(g / w) - 0.5 - (hash(vec2(id, seed.y)) - 0.5) * 0.5) * w * r;
+        float reach = (0.55 + 0.5 * hash(vec2(id, seed.y + 3.0))) * (i == 0 ? 1.0 : 0.72);
+        float wide = (i == 0 ? 0.034 : 0.016) * smoothstep(reach, reach * 0.2, r) + 0.0015;
+        ray = max(ray, smoothstep(wide, wide * 0.35, off) * step(r, reach * arg.x));
+    }
+    vec2 c = cells(uv * 5.0 + seed + wob * 0.5);
+    float net = smoothstep(0.05, 0.0, c.x) * smoothstep(0.75, 0.2, r) * step(r, arg.x) * 0.75;
+    float gap = max(ray, net) * side * smoothstep(1.0, 0.9, r);
+    float dust = smoothstep(1.0, 0.1, r) * step(r, arg.x + 0.05) * side * (0.22 + 0.16 * noise(uv * 14.0 + seed));
+    float hot = gap * smoothstep(1.0, 0.0, r) * (0.55 + 0.45 * sin(t * 6.0 + r * 11.0));
+    return vec4(tint.rgb * hot * 0.75, max(gap * 0.95, dust));
+}
+
+// spilled blood: uv.x along a wave, uv.y -1 at its foot. arg.x: how much is left of it, arg.y: 1 = lying on the ground
+vec4 blood(float t, vec2 seed) {
+    vec2 q = arg.y > 0.5 ? uv * 2.4 : vec2(uv.x * 3.0, uv.y * 1.7 + t * 1.3);
+    float n = fbm(q + seed), n2 = fbm(q * 2.7 - seed + vec2(t * 0.25, t * 0.4));
+    float body;
+    if (arg.y > 0.5) {
+        body = smoothstep(1.0, 0.8, length(uv) + (n - 0.5) * 0.9 + (1.0 - arg.x) * 0.7);
+    } else {
+        float h = uv.y * 0.5 + 0.5;
+        float crest = 0.60 + 0.5 * (fbm(vec2(uv.x * 4.0 + seed.x, t * 1.6)) - 0.3);
+        body = smoothstep(crest, crest - 0.14, h) * smoothstep(1.0, 0.82, abs(uv.x)) * smoothstep(1.0 - arg.x - 0.2, 1.0 - arg.x + 0.05, n * 1.1 + 0.12);
+    }
+    vec2 w = q * vec2(2.3, 1.2) + seed + (n - 0.5) * 1.6;
+    float slope = (noise(w + vec2(0.16, 0.16)) - noise(w)) * 2.6;
+    float wet = smoothstep(0.72, 1.05, 0.5 + slope);
+    vec3 c = mix(tint.rgb * 0.12, tint.rgb * 0.62, clamp(0.38 + slope * 0.7 + (n2 - 0.5) * 0.35, 0.0, 1.0));
+    float rim = body * (1.0 - body) * 4.0;
+    float a = body * 0.93;
+    return vec4(c * a + vec3(1.0, 0.62, 0.58) * wet * body * 0.38 + tint.rgb * rim * 0.12, a);
+}
+
+const vec3 SKY = vec3(0.35, 0.86, 0.37);
+
+// old bone, lit from above
+vec4 bone(vec2 seed) {
+    float f = dot(normalize(normal), SKY) * 0.42 + 0.58;
+    float n = fbm(uv * vec2(3.0, 1.2) + seed), grain = noise(uv * vec2(22.0, 3.0) + seed);
+    float pit = smoothstep(0.62, 0.8, fbm(uv * 6.0 - seed));
+    vec3 c = mix(vec3(0.60, 0.50, 0.36), vec3(0.95, 0.90, 0.78), clamp(n * 1.1 + 0.1, 0.0, 1.0)) * (0.86 + 0.2 * grain) * (1.0 - pit * 0.45);
+    float foot = smoothstep(-0.4, -1.0, uv.y);
+    c = mix(c, vec3(0.16, 0.12, 0.09), foot * 0.55);
+    float rim = pow(1.0 - abs(dot(normalize(normal), normalize(at))), 3.0);
+    return vec4(c * f * 0.92 + tint.rgb * (rim * 0.45 + foot * arg.x * 0.6), 1.0);
+}
+
+// broken stone; arg.x: how hot its cracks are
+vec4 slab(vec2 seed) {
+    float f = dot(normalize(normal), SKY) * 0.45 + 0.55;
+    float n = fbm(uv * 2.3 + seed), fine = noise(uv * 15.0 + seed);
+    vec2 c = cells(uv * 1.6 + seed);
+    float crack = smoothstep(0.07, 0.0, c.x);
+    vec3 s = mix(vec3(0.15, 0.145, 0.16), vec3(0.42, 0.40, 0.41), n) * (0.82 + 0.3 * fine) * (1.0 - crack * 0.6);
+    return vec4(s * f + tint.rgb * crack * arg.x, 1.0);
+}
+
+// dark iron; arg.x: how much of the element runs through it
+vec4 iron(vec2 seed) {
+    vec3 n = normalize(normal), v = normalize(-at);
+    float f = dot(n, SKY) * 0.4 + 0.6;
+    float worn = fbm(uv * 4.0 + seed);
+    float shine = pow(max(0.0, dot(n, normalize(SKY + v))), 18.0);
+    float edge = smoothstep(0.80, 0.98, max(abs(uv.x), abs(uv.y)));
+    vec3 c = mix(vec3(0.11, 0.11, 0.13), vec3(0.34, 0.35, 0.39), worn) * f + vec3(0.8, 0.85, 0.95) * shine * 0.55 + vec3(0.26) * edge * f;
+    return vec4(c + tint.rgb * (edge * 0.55 + pow(1.0 - abs(dot(n, v)), 3.0) * 0.5) * arg.x, 1.0);
+}
+
+// a soul on its way out: a trailing wisp with a face. uv.y 1 at its head
+vec4 ghost(float t, vec2 seed) {
+    float h = uv.y * 0.5 + 0.5;
+    float sway = sin(h * 5.0 - t * 4.0 + seed.x) * 0.22 * (1.0 - h);
+    vec2 p = vec2(uv.x + sway, uv.y);
+    vec2 q = p - vec2(0.0, 0.42);
+    float skull = length(q * vec2(1.0, 0.9)) - 0.36, jaw = length((q + vec2(0.0, 0.30)) * vec2(1.35, 1.0)) - 0.26;
+    float head = smoothstep(0.05, -0.05, min(skull, jaw));
+    float n = fbm(vec2(p.x * 3.0, uv.y * 2.0 + t * 1.8) + seed);
+    float w = 0.34 * smoothstep(0.0, 0.7, h);
+    float robe = smoothstep(w, w * 0.2, abs(p.x) + (n - 0.5) * 0.5) * smoothstep(0.75, 0.6, h) * smoothstep(0.0, 0.35, h);
+    float eyes = smoothstep(0.115, 0.07, length((vec2(abs(q.x), q.y) - vec2(0.15, -0.02)) * vec2(1.0, 0.85)));
+    float mouth = smoothstep(0.10, 0.05, length((q - vec2(0.0, -0.33)) * vec2(1.25, 0.62)));
+    float holes = max(eyes, mouth);
+    float i = max(head * (0.55 + 0.45 * n), robe * (0.35 + n * 0.8)) * (1.0 - holes);
+    float halo = exp(-max(0.0, skull) * 7.0) * 0.22;
+    return vec4(tint.rgb * (i * 1.05 + halo) + vec3(1.0) * i * i * 0.35, holes * head * 0.8 + i * 0.12);
+}
+
+// a whirl of air and steel around a middle: uv.x once around, uv.y up it
+vec4 wind(float t, vec2 seed) {
+    float h = uv.y * 0.5 + 0.5, a = uv.x * TAU;
+    float s = a - t * 9.0 + h * 3.0;
+    float n = fbm(vec2(cos(s), sin(s)) * 2.2 + vec2(seed.x, h * 7.0));
+    float streak = pow(clamp(0.5 + 0.5 * sin(s * 2.0 + h * 9.0), 0.0, 1.0), 9.0);
+    float bands = smoothstep(0.42, 0.85, n) + streak * 0.9;
+    float i = bands * smoothstep(0.0, 0.22, h) * smoothstep(1.0, 0.7, h);
+    return vec4(tint.rgb * i * 0.75 + vec3(1.0) * streak * i * 0.4, i * 0.10);
+}
+
 void main() {
     float t = GameTime * 1200.0 + float(kind.y) * 0.013;
     vec2 seed = vec2(float(kind.y % 97) * 1.31, float(kind.y / 97) * 2.17);
@@ -294,6 +435,14 @@ void main() {
         case 12: c = flame(t, seed); break;
         case 13: c = ice(seed); break;
         case 14: c = rock(t, seed); break;
+        case 15: c = slash(t, seed); break;
+        case 16: c = quake(t, seed); break;
+        case 17: c = blood(t, seed); break;
+        case 18: c = bone(seed); break;
+        case 19: c = slab(seed); break;
+        case 20: c = ghost(t, seed); break;
+        case 21: c = wind(t, seed); break;
+        case 22: c = iron(seed); break;
         default: c = glow(); break;
     }
     float strength = tint.a;

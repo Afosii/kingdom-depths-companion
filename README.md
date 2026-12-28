@@ -12,7 +12,7 @@ A client mod for **Kingdom Depths**, the dungeon crawler on the Kingdom server. 
 - **Rarity colours** behind your items in every inventory, and a green arrow on anything better than what you're wearing.
 - **Buffs** with the time they have left.
 - **Potion key.** Drink a healing draught from anywhere in your bags.
-- **Spell effects.** The Mage's abilities with real fire, ice, lightning and light. Off, low, medium or crazy, under `O`. It's only the look: damage, range and timing are the server's.
+- **Ability effects for all four classes.** Real fire, ice, lightning and light, floors that split open, chains, bone, blood and ghosts. Off, low, medium or crazy, under `O`. It's only the look: damage, range and timing are the server's.
 
 Everything can be moved, resized or hidden. Press `O`.
 

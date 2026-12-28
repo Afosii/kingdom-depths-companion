@@ -18,6 +18,7 @@ import net.minecraft.world.item.component.CustomModelData;
 public final class Depths {
    public static boolean on;
    public static boolean effects;           // it tells us about spells, so we may draw them ourselves
+   public static boolean allEffects;        // and about every class's, not just the Mage's
    public static Hero hero = new Hero();
    public static FloorMap map;
    public static List<Mark> marks = List.of();
@@ -58,6 +59,7 @@ public final class Depths {
    static void reset() {
       on = false;
       effects = false;
+      allEffects = false;
       hero = new Hero();
       map = null;
       marks = List.of();

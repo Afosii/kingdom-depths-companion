@@ -135,6 +135,18 @@ final class Pen {
       }
    }
 
+   // the same with its place on the whole thing: v0 at a and b, v1 at c and d
+   void facet(Layer l, double[] a, double[] b, double[] c, double[] d, double v0, double v1, int argb) {
+      double x1 = b[0] - a[0], y1 = b[1] - a[1], z1 = b[2] - a[2], x2 = d[0] - a[0], y2 = d[1] - a[1], z2 = d[2] - a[2];
+      double nx = y1 * z2 - z1 * y2, ny = z1 * x2 - x1 * z2, nz = x1 * y2 - y1 * x2;
+      double n = Math.max(1e-6, Math.sqrt(nx * nx + ny * ny + nz * nz));
+      this.normal(nx / n, ny / n, nz / n);
+      this.vertex(l, a[0], a[1], a[2], -1, v0, argb);
+      this.vertex(l, b[0], b[1], b[2], 1, v0, argb);
+      this.vertex(l, c[0], c[1], c[2], 1, v1, argb);
+      this.vertex(l, d[0], d[1], d[2], -1, v1, argb);
+   }
+
    // four corners of a flat facet, with its own normal
    void facet(Layer l, double[] a, double[] b, double[] c, double[] d, int argb) {
       double x1 = b[0] - a[0], y1 = b[1] - a[1], z1 = b[2] - a[2], x2 = d[0] - a[0], y2 = d[1] - a[1], z2 = d[2] - a[2];
