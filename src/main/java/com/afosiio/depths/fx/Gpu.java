@@ -2,19 +2,28 @@ package com.afosiio.depths.fx;
 
 import com.afosiio.depths.Companion;
 import com.afosiio.depths.mixin.RenderTypeMaker;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.shaders.UniformType;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.BindGroupLayouts;
+import net.minecraft.client.renderer.RenderPassLayouts;
+import net.minecraft.client.renderer.StagedVertexBuffer;
+import net.minecraft.client.renderer.rendertype.PreparedRenderType;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -33,6 +42,8 @@ final class Gpu {
          this.effect = effect;
       }
    }
+
+   private static StagedVertexBuffer buffer;
 
    private Gpu() {
    }
@@ -68,14 +79,15 @@ final class Gpu {
          .withLocation(Companion.id("pipeline/" + name))
          .withVertexShader(Companion.id("core/" + shader))
          .withFragmentShader(Companion.id("core/" + shader))
-         .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
-         .withUniform("Projection", UniformType.UNIFORM_BUFFER)
-         .withUniform("Fog", UniformType.UNIFORM_BUFFER)
+         .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+         .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+         .withBindGroupLayout(BindGroupLayouts.FOG)
+         .withPrimitiveTopology(PrimitiveTopology.QUADS)
          .withCull(false);
    }
 
    private static DepthStencilState depth(boolean write, boolean onSurface) {
-      return onSurface ? new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), write, -1.0F, -10.0F) : new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), write);
+      return onSurface ? new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), write, 1.0F, 10.0F) : new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), write);
    }
 
    private static RenderType type(Layer l) {
@@ -83,23 +95,24 @@ final class Gpu {
          String name = "depths_" + l.name().toLowerCase(java.util.Locale.ROOT);
          RenderPipeline.Builder b;
          if (l.effect) {
-            b = pipeline(name, "fx").withUniform("Globals", UniformType.UNIFORM_BUFFER)
+            b = pipeline(name, "fx").withBindGroupLayout(BindGroupLayouts.GLOBALS)
                .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA))
                .withDepthStencilState(depth(l == Layer.SOLID, l == Layer.GROUND))
-               .withVertexFormat(DefaultVertexFormat.ENTITY, VertexFormat.Mode.QUADS);
+               .withVertexBinding(0, DefaultVertexFormat.ENTITY);
             if (l == Layer.SMOKE || l == Layer.GLOW) {
                b.withShaderDefine("NEAR_FADE");
             }
          } else {
-            b = pipeline(name, "lit").withSampler("Sampler0")
+            b = pipeline(name, "lit").withBindGroupLayout(BindGroupLayouts.SAMPLER0)
                .withDepthStencilState(depth(l == Layer.CHUNK, l == Layer.LIGHT))
-               .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS);
+               .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR);
             if (l == Layer.LIGHT) {
                b.withShaderDefine("ADDED").withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA));
             }
          }
 
-         RenderSetup.RenderSetupBuilder s = RenderSetup.builder(b.build()).bufferSize(RenderType.SMALL_BUFFER_SIZE);
+         RenderPipeline p = b.build();
+         RenderSetup.RenderSetupBuilder s = RenderSetup.builder(oit -> oit == null ? p : null);
          if (!l.effect) {
             s.withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS);
          }
@@ -113,30 +126,64 @@ final class Gpu {
    // Calls `frame` once a frame when the world has been drawn, then draws what it left in the layers.
    static void hook(Consumer<Pen> frame) {
       Pen pen = new Pen();
-      LevelRenderEvents.END_MAIN.register(c -> {
+      LevelRenderEvents.AFTER_RENDER_PASS.register(c -> {
          Minecraft mc = Minecraft.getInstance();
-         Camera cam = mc.gameRenderer.getMainCamera();
+         Camera cam = mc.gameRenderer.mainCamera();
          if (mc.level == null || mc.player == null || !cam.isInitialized()) {
             return;
          }
 
          pen.look(cam.position(), cam.leftVector(), cam.upVector(), cam.forwardVector(), mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
          frame.accept(pen);
-         MultiBufferSource.BufferSource out = mc.renderBuffers().bufferSource();
-         for (Layer l : Layer.values()) {
-            draw(l, out);
-         }
+         draw();
       });
    }
 
-   private static void draw(Layer l, MultiBufferSource.BufferSource out) {
-      Batch b = l.batch;
-      if (b.n == 0) {
+   private static void draw() {
+      List<Layer> full = new ArrayList<>();
+      List<StagedVertexBuffer.Draw> draws = new ArrayList<>();
+      for (Layer l : Layer.values()) {
+         if (l.batch.n > 0) {
+            if (buffer == null) {
+               buffer = new StagedVertexBuffer(() -> "Kingdom Depths", 1 << 18);
+            }
+
+            RenderType t = type(l);
+            StagedVertexBuffer.Draw d = buffer.appendDraw(t.format(), t.primitiveTopology());
+            write(l, buffer.getVertexBuilder(d));
+            l.batch.n = 0;
+            full.add(l);
+            draws.add(d);
+         }
+      }
+
+      if (full.isEmpty()) {
          return;
       }
 
-      RenderType t = type(l);
-      VertexConsumer vc = out.getBuffer(t);
+      buffer.upload();
+      List<PreparedRenderType> ready = new ArrayList<>();
+      for (int i = 0; i < full.size(); i++) {
+         ready.add(type(full.get(i)).prepare());
+         buffer.requestIndexCount(draws.get(i));
+      }
+
+      RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS).resizeToRequestedIndexCount();
+      RenderTarget to = Minecraft.getInstance().gameRenderer.mainRenderTarget();
+      try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+         () -> "Kingdom Depths", RenderPassLayouts.COLOR_DEPTH, to.getColorTextureView(), Optional.empty(), to.getDepthTextureView(), OptionalDouble.empty())) {
+         RenderSystem.bindDefaultUniforms(pass);
+         for (int i = 0; i < full.size(); i++) {
+            ready.get(i).drawFromBuffer(buffer.getExecuteInfo(draws.get(i)), pass);
+         }
+      }
+
+      buffer.endDraw();
+      buffer.endFrame();
+   }
+
+   private static void write(Layer l, VertexConsumer vc) {
+      Batch b = l.batch;
       int[] d = b.data;
       for (int i = 0; i < b.n; i += Batch.SIZE) {
          vc.addVertex(Float.intBitsToFloat(d[i]), Float.intBitsToFloat(d[i + 1]), Float.intBitsToFloat(d[i + 2])).setColor(d[i + 5]).setUv(Float.intBitsToFloat(d[i + 3]), Float.intBitsToFloat(d[i + 4]));
@@ -147,8 +194,5 @@ final class Gpu {
             vc.setUv1(k & 0xFFFF, k >>> 16).setUv2((short)a, a >> 16).setNormal((byte)n / 127F, (byte)(n >> 8) / 127F, (byte)(n >> 16) / 127F);
          }
       }
-
-      b.n = 0;
-      out.endBatch(t);
    }
 }

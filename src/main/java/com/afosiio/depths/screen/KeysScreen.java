@@ -61,7 +61,7 @@ public final class KeysScreen extends Screen {
       if (!k.isUnbound()) {
          for (KeyMapping o : this.minecraft.options.keyMappings) {
             boolean elsewhere = o.getCategory() == KeyMapping.Category.CREATIVE || o.getCategory() == KeyMapping.Category.DEBUG || o.getCategory() == KeyMapping.Category.SPECTATOR
-               || o.getName().equals("key.quickActions");
+               || o.getName().equals("key.quickActions") || o == this.minecraft.options.keyRepeatRecipeOrTrade;
             if (o != k && !elsewhere && o.same(k)) {
                return o;
             }
@@ -72,8 +72,8 @@ public final class KeysScreen extends Screen {
    }
 
    @Override
-   public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-      super.extractRenderState(g, mouseX, mouseY, delta);
+   public void extractRenderState(GuiGraphicsExtractor g) {
+      super.extractRenderState(g);
       int y = this.top();
       g.centeredText(this.font, "Click a key to change it. Esc clears it.", this.width / 2, y - 16, 0xFFE8DCC0);
       for (KeyMapping k : Companion.KEYS) {
@@ -112,7 +112,7 @@ public final class KeysScreen extends Screen {
 
    @Override
    public void onClose() {
-      this.minecraft.setScreen(this.back);
+      this.minecraft.gui.setScreen(this.back);
    }
 
    @Override

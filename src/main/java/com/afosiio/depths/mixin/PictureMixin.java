@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(EntityRenderDispatcher.class)
 abstract class PictureMixin {
    @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
-   private void kingdomdepths$ours(Entity e, Frustum f, double x, double y, double z, CallbackInfoReturnable<Boolean> ci) {
+   private void kingdomdepths$ours(Entity e, Frustum f, double x, double y, double z, float partial, CallbackInfoReturnable<Boolean> ci) {
       if (Fx.hides(e)) {
          ci.setReturnValue(false);
       }

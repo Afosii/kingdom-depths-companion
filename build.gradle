@@ -5,10 +5,22 @@ plugins {
 version = project.mod_version
 group = 'com.afosiio'
 
+sourceSets {
+   gametest {
+      compileClasspath += main.compileClasspath + main.output
+      runtimeClasspath += main.runtimeClasspath + main.output
+   }
+}
+
+configurations {
+   testMods
+}
+
 dependencies {
    minecraft "com.mojang:minecraft:${project.minecraft_version}"
    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+   testMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
 processResources {
@@ -32,4 +44,18 @@ java {
 
 jar {
    from('LICENSE')
+}
+
+// Starts the finished mod in a real game and photographs every screen: gradle runShots
+tasks.register('gametestJar', Jar) {
+   from sourceSets.gametest.output
+   archiveClassifier = 'gametest'
+   destinationDirectory = layout.buildDirectory.dir('gametest')
+}
+
+tasks.register('runShots', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+   mods.from configurations.testMods
+   mods.from gametestJar
+   jvmArgs.add('-Dfabric.client.gametest')
+   runDir = layout.buildDirectory.dir('shots')
 }

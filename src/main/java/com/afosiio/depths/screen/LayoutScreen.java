@@ -41,7 +41,7 @@ public final class LayoutScreen extends Screen {
          c.shake = !c.shake;
          this.rebuildWidgets();
       }).bounds(x + 172, y + 24, 168, 20).build());
-      this.addRenderableWidget(Button.builder(Component.literal("Keys..."), b -> this.minecraft.setScreen(new KeysScreen(this))).bounds(x, y + 48, 110, 20).build());
+      this.addRenderableWidget(Button.builder(Component.literal("Keys..."), b -> this.minecraft.gui.setScreen(new KeysScreen(this))).bounds(x, y + 48, 110, 20).build());
       this.addRenderableWidget(Button.builder(Component.literal("Reset"), b -> Hud.PARTS.forEach(Part::restore)).bounds(x + 115, y + 48, 110, 20).build());
       this.addRenderableWidget(Button.builder(Component.literal("Done"), b -> this.onClose()).bounds(x + 230, y + 48, 110, 20).build());
    }
@@ -67,11 +67,11 @@ public final class LayoutScreen extends Screen {
    }
 
    @Override
-   public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-      super.extractRenderState(g, mouseX, mouseY, delta);
-      Part over = this.held != null ? this.held : this.at(mouseX, mouseY);
+   public void extractRenderState(GuiGraphicsExtractor g) {
+      super.extractRenderState(g);
+      Part over = this.held != null ? this.held : this.at(g.mouseX(), g.mouseY());
       for (Part p : Hud.PARTS) {
-         p.render(g, delta, true);
+         p.render(g, g.deltaTracker().getRealtimeDeltaTicks(), true);
          int x = p.x(this.width);
          int y = p.y(this.height);
          int w = Math.round(p.width() * p.place().scale);

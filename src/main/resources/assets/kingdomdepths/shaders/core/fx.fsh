@@ -1,21 +1,22 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
 // Every spell effect is drawn here. A quad says what it is (kind.x), and the colour, noise and movement come from this file:
 // there are no pictures. The output is premultiplied, so one quad can both glow (alpha 0) and cover (alpha 1).
 
-#moj_import <minecraft:fog.glsl>
-#moj_import <minecraft:globals.glsl>
+#include <minecraft:fog.glsl>
+#include <minecraft:globals.glsl>
 
-flat in ivec2 kind;     // what it is, a random seed
-in vec2 uv;             // -1..1 across it
-in vec2 arg;            // two numbers whose meaning depends on the kind
-in vec4 tint;           // the element's colour, how strong
-in vec3 normal;
-in vec3 at;             // from the camera
-in float sphere;
-in float cylinder;
+layout(location = 0) flat in ivec2 kind;     // what it is, a random seed
+layout(location = 1) in vec2 uv;             // -1..1 across it
+layout(location = 2) in vec2 arg;            // two numbers whose meaning depends on the kind
+layout(location = 3) in vec4 tint;           // the element's colour, how strong
+layout(location = 4) in vec3 normal;
+layout(location = 5) in vec3 at;             // from the camera
+layout(location = 6) in float sphere;
+layout(location = 7) in float cylinder;
 
-out vec4 fragColor;
+layout(location = 0) out vec4 fragColor;
 
 const float TAU = 6.2831853;
 

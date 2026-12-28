@@ -42,8 +42,8 @@ public final class MapScreen extends Screen {
    }
 
    @Override
-   public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-      super.extractRenderState(g, mouseX, mouseY, delta);
+   public void extractRenderState(GuiGraphicsExtractor g) {
+      super.extractRenderState(g);
       Depths.FloorMap m = Depths.map;
       if (!Depths.on || m == null || this.minecraft.player == null) {
          this.onClose();

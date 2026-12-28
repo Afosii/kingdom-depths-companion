@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -41,15 +40,15 @@ public final class Hud {
       hide(VanillaHudElements.FOOD_BAR, orb);
       hide(VanillaHudElements.ARMOR_BAR, orb);
       // the name of the item you switch to makes room for the skill bar
-      HudElementRegistry.replaceElement(VanillaHudElements.HELD_ITEM_TOOLTIP, old -> (g, d) -> {
+      HudElementRegistry.replaceElement(VanillaHudElements.HELD_ITEM_TOOLTIP, old -> g -> {
          boolean up = Depths.on && SKILLS.place().shown && SKILLS.y(g.guiHeight()) < g.guiHeight() - 48 && SKILLS.y(g.guiHeight()) > g.guiHeight() - 80;
          g.pose().pushMatrix();
          g.pose().translate(0, up ? -26 : 0);
-         old.extractRenderState(g, d);
+         old.extractRenderState(g);
          g.pose().popMatrix();
       });
       // the vanilla effect icons sit where the minimap is
-      HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, old -> (g, d) -> {
+      HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, old -> g -> {
          boolean aside = Depths.on && Depths.map != null && MAP.place().shown && MAP.y(g.guiHeight()) < 50
             && MAP.x(g.guiWidth()) + MAP.width() * MAP.place().scale > g.guiWidth() - 60;
          g.pose().pushMatrix();
@@ -57,36 +56,36 @@ public final class Hud {
             g.pose().translate(MAP.x(g.guiWidth()) - g.guiWidth() - 2, 0);
          }
 
-         old.extractRenderState(g, d);
+         old.extractRenderState(g);
          g.pose().popMatrix();
       });
    }
 
    private static void hide(Identifier element, BooleanSupplier when) {
-      HudElementRegistry.replaceElement(element, old -> (g, d) -> {
+      HudElementRegistry.replaceElement(element, old -> g -> {
          if (!when.getAsBoolean()) {
-            old.extractRenderState(g, d);
+            old.extractRenderState(g);
          }
       });
    }
 
-   private static void parts(GuiGraphicsExtractor g, DeltaTracker d) {
+   private static void parts(GuiGraphicsExtractor g) {
       Minecraft mc = Minecraft.getInstance();
-      if (!Depths.on || mc.options.hideGui || mc.player == null || mc.screen instanceof com.afosiio.depths.screen.LayoutScreen) {
+      if (!Depths.on || mc.gui.hud.isHidden() || mc.player == null || mc.gui.screen() instanceof com.afosiio.depths.screen.LayoutScreen) {
          return;
       }
 
       for (Part p : PARTS) {
          if (p.place().shown) {
-            p.render(g, d.getRealtimeDeltaTicks(), false);
+            p.render(g, g.deltaTracker().getRealtimeDeltaTicks(), false);
          }
       }
    }
 
    // With the skill bar hidden the abilities stay in the hotbar. On those four slots: a shade that runs out with the cooldown, the seconds left and the key.
-   private static void abilities(GuiGraphicsExtractor g, DeltaTracker d) {
+   private static void abilities(GuiGraphicsExtractor g) {
       Minecraft mc = Minecraft.getInstance();
-      if (!Depths.on || SKILLS.place().shown || mc.options.hideGui || mc.player == null || mc.player.isSpectator()) {
+      if (!Depths.on || SKILLS.place().shown || mc.gui.hud.isHidden() || mc.player == null || mc.player.isSpectator()) {
          return;
       }
 

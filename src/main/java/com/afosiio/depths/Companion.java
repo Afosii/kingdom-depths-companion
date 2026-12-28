@@ -8,22 +8,22 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingContext;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 
 public final class Companion implements ClientModInitializer {
    public static final String ID = "kingdomdepths";
    private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(id("keys"));
    public static final KeyMapping[] ABILITY = {
-      key("ability1", GLFW.GLFW_KEY_Z), key("ability2", GLFW.GLFW_KEY_X), key("ability3", GLFW.GLFW_KEY_C), key("ability4", GLFW.GLFW_KEY_R)
+      key("ability1", InputConstants.KEY_Z), key("ability2", InputConstants.KEY_X), key("ability3", InputConstants.KEY_C), key("ability4", InputConstants.KEY_R)
    };
-   public static final KeyMapping POTION = key("potion", GLFW.GLFW_KEY_G);
-   public static final KeyMapping CODEX = key("codex", GLFW.GLFW_KEY_K);
-   public static final KeyMapping MAP = key("map", GLFW.GLFW_KEY_B);
-   public static final KeyMapping LAYOUT = key("layout", GLFW.GLFW_KEY_O);
+   public static final KeyMapping POTION = key("potion", InputConstants.KEY_G);
+   public static final KeyMapping CODEX = key("codex", InputConstants.KEY_K);
+   public static final KeyMapping MAP = key("map", InputConstants.KEY_B);
+   public static final KeyMapping LAYOUT = key("layout", InputConstants.KEY_J);
 
    public static final List<KeyMapping> KEYS = List.of(ABILITY[0], ABILITY[1], ABILITY[2], ABILITY[3], POTION, CODEX, MAP, LAYOUT);
 
@@ -32,13 +32,13 @@ public final class Companion implements ClientModInitializer {
    }
 
    private static KeyMapping key(String name, int code) {
-      return new KeyMapping("key.kingdomdepths." + name, InputConstants.Type.KEYSYM, code, CATEGORY);
+      return new KeyMapping("key.kingdomdepths." + name, code, CATEGORY);
    }
 
    @Override
    public void onInitializeClient() {
       Config.load();
-      KEYS.forEach(KeyMappingHelper::registerKeyMapping);
+      KEYS.forEach(k -> KeyMappingHelper.registerKeyMapping(k, KeyMappingContext.IN_GAME));
       Link.register();
       Hud.register();
       Fx.register();
@@ -70,13 +70,13 @@ public final class Companion implements ClientModInitializer {
 
       while (MAP.consumeClick()) {
          if (Depths.on && Depths.map != null) {
-            mc.setScreen(new MapScreen());
+            mc.gui.setScreen(new MapScreen());
          }
       }
 
       while (LAYOUT.consumeClick()) {
          if (Depths.on) {
-            mc.setScreen(new LayoutScreen());
+            mc.gui.setScreen(new LayoutScreen());
          }
       }
    }
