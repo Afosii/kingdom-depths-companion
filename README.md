@@ -12,9 +12,9 @@ A client mod for **Kingdom Depths**, the dungeon crawler on the Kingdom server. 
 - **Rarity colours** behind your items in every inventory, and a green arrow on anything better than what you're wearing.
 - **Buffs** with the time they have left.
 - **Potion key.** Drink a healing draught from anywhere in your bags.
-- **Ability effects for all four classes.** Real fire, ice, lightning and light, floors that split open, chains, bone, blood and ghosts. Off, low, medium or crazy, under `O`. It's only the look: damage, range and timing are the server's.
+- **Ability effects for all four classes.** Real fire, ice, lightning and light, floors that split open, chains, bone, blood and ghosts. Off, low, medium or crazy, in the HUD settings (`O` or `J`). It's only the look: damage, range and timing are the server's.
 
-Everything can be moved, resized or hidden. Press `O`.
+Everything can be moved, resized or hidden. Press `O` (`J` on 26.2 and newer).
 
 | Bags | Floor map |
 |---|---|
@@ -28,13 +28,13 @@ Everything can be moved, resized or hidden. Press `O`.
 | `G` | Drink a healing draught |
 | `B` | Floor map |
 | `K` | Codex |
-| `O` | Move and resize the HUD, change keys |
+| `O` | Move and resize the HUD, change keys (`J` on 26.2 and newer, where Minecraft uses `O` itself) |
 
-You can change all of them, either under `O` → *Keys...* or in Minecraft's own Controls.
+You can change all of them, either in the HUD settings → *Keys...* or in Minecraft's own Controls.
 
 ## Installing
 
-1. Install [Fabric Loader](https://fabricmc.net/use/installer/) for Minecraft 26.1.2 or 1.21.11.
+1. Install [Fabric Loader](https://fabricmc.net/use/installer/) for your Minecraft version: 1.21.11, 26.1.2, 26.2, 26.3 or 26.4.
 2. Put [Fabric API](https://modrinth.com/mod/fabric-api) and the jar for your version from the [latest release](https://github.com/Afosii/kingdom-depths-companion/releases/latest) into your `mods` folder.
 3. Join the server and walk into the Depths.
 
@@ -46,7 +46,7 @@ No. The server decides all damage, loot and cooldowns, and it only tells the mod
 
 ## Building
 
-Needs Java 25 and Gradle 9.
+Needs Java 25 and Gradle 9. `main` is for Minecraft 26.1.2; every other version has a branch of its own, named after it.
 
 ```
 gradle build
