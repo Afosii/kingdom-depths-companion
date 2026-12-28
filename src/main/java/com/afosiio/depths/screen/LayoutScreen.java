@@ -3,6 +3,7 @@ package com.afosiio.depths.screen;
 import com.afosiio.depths.Companion;
 import com.afosiio.depths.Config;
 import com.afosiio.depths.Link;
+import com.afosiio.depths.fx.Fx;
 import com.afosiio.depths.hud.Hud;
 import com.afosiio.depths.hud.Part;
 import net.minecraft.client.gui.GuiGraphics;
@@ -32,9 +33,17 @@ public final class LayoutScreen extends Screen {
          c.mapZoom = c.mapZoom >= 1.6F ? 0.4F : c.mapZoom + 0.2F;
          this.rebuildWidgets();
       }).bounds(x + 230, y, 110, 20).build());
-      this.addRenderableWidget(Button.builder(Component.literal("Keys..."), b -> this.minecraft.setScreen(new KeysScreen(this))).bounds(x, y + 24, 110, 20).build());
-      this.addRenderableWidget(Button.builder(Component.literal("Reset"), b -> Hud.PARTS.forEach(Part::restore)).bounds(x + 115, y + 24, 110, 20).build());
-      this.addRenderableWidget(Button.builder(Component.literal("Done"), b -> this.onClose()).bounds(x + 230, y + 24, 110, 20).build());
+      this.addRenderableWidget(Button.builder(Component.literal("Spell effects: " + Fx.LEVELS[c.effects]), b -> {
+         c.effects = (c.effects + 3) % 4;
+         this.rebuildWidgets();
+      }).bounds(x, y + 24, 168, 20).build());
+      this.addRenderableWidget(Button.builder(Component.literal("Screen shake: " + (c.shake ? "on" : "off")), b -> {
+         c.shake = !c.shake;
+         this.rebuildWidgets();
+      }).bounds(x + 172, y + 24, 168, 20).build());
+      this.addRenderableWidget(Button.builder(Component.literal("Keys..."), b -> this.minecraft.setScreen(new KeysScreen(this))).bounds(x, y + 48, 110, 20).build());
+      this.addRenderableWidget(Button.builder(Component.literal("Reset"), b -> Hud.PARTS.forEach(Part::restore)).bounds(x + 115, y + 48, 110, 20).build());
+      this.addRenderableWidget(Button.builder(Component.literal("Done"), b -> this.onClose()).bounds(x + 230, y + 48, 110, 20).build());
    }
 
    private Button toggle(String name, boolean on, int x, int y, Runnable flip) {

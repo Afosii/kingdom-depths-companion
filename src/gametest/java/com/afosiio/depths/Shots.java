@@ -1,5 +1,6 @@
 package com.afosiio.depths;
 
+import com.afosiio.depths.fx.Fx;
 import com.afosiio.depths.screen.KeysScreen;
 import com.afosiio.depths.screen.LayoutScreen;
 import com.afosiio.depths.screen.MapScreen;
@@ -52,6 +53,75 @@ public final class Shots implements FabricClientGameTest {
          c.waitTicks(5);
          c.takeScreenshot("map");
          c.setScreen(() -> null);
+         this.spells(c, w);
+      }
+   }
+
+   // every kind of effect, in front of a wall at night
+   private void spells(ClientGameTestContext c, TestSingleplayerContext w) {
+      var s = w.getServer();
+      s.runCommand("time set midnight");
+      s.runCommand("gamerule minecraft:send_command_feedback false");
+      s.runCommand("execute at @p run fill ~-12 ~-1 ~-4 ~12 ~-1 ~16 minecraft:deepslate_bricks");
+      s.runCommand("execute at @p run fill ~-12 ~ ~14 ~12 ~9 ~14 minecraft:stone_bricks");
+      s.runCommand("execute at @p run fill ~4 ~ ~7 ~6 ~1 ~9 minecraft:polished_deepslate");
+      s.runCommand("execute at @p run tp @p ~ ~ ~ 0 12");
+      c.waitTicks(40);
+      c.runOnClient(mc -> {
+         Depths.on = true;
+         Depths.effects = true;
+      });
+      c.waitTicks(5);
+      this.hear(c, "'k':'fall','e':'fire','p':[0,0,8],'r':6,'t':1.5");
+      this.shoot(c, "fx_fall", 14, 12);
+      c.waitTicks(4);
+      this.hear(c, "'k':'burst','e':'fire','p':[0,0,8],'r':6");
+      this.hear(c, "'k':'zone','e':'fire','p':[0,0,8],'r':6,'t':4");
+      this.shoot(c, "fx_fire", 3, 6, 20);
+      c.waitTicks(90);
+      this.hear(c, "'k':'burst','e':'frost','p':[0,0,6],'r':6");
+      this.shoot(c, "fx_frost", 4, 10);
+      c.waitTicks(80);
+      this.hear(c, "'k':'arc','e':'lightning','p':[-5,3,6],'q':[4,1,10]");
+      this.hear(c, "'k':'step','e':'shadow','p':[-4,0,8],'q':[3,0,6]");
+      this.shoot(c, "fx_arc", 1, 4);
+      c.waitTicks(60);
+      this.hear(c, "'k':'storm','e':'frost','p':[0,0,8],'r':7,'t':6");
+      this.shoot(c, "fx_storm", 30, 30);
+      c.waitTicks(120);
+      String shown = "execute at @p run summon item_display ~%d ~1 ~7 {item:{id:\"minecraft:amethyst_shard\",count:1,components:{\"minecraft:custom_model_data\":{strings:[\"depths:fx_%s\"]}}}}";
+      s.runCommand(shown.formatted(-3, "star"));
+      s.runCommand(shown.formatted(3, "tempest_spire"));
+      this.shoot(c, "fx_pictures", 30, 20);
+      s.runCommand("kill @e[type=item_display]");
+      c.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+      this.hear(c, "'k':'cast','id':'kd_mage_lightwoven_ward','e':'fire','w':ME,'t':5");
+      this.hear(c, "'k':'orbit','e':'holy','w':ME,'n':2,'r':3,'t':6");
+      this.shoot(c, "fx_ward", 12, 20);
+   }
+
+   // like the server would, but with places seen from the player
+   private void hear(ClientGameTestContext c, String what) {
+      c.runOnClient(mc -> {
+         var o = JsonParser.parseString("{" + what.replace("ME", "" + mc.player.getId()) + "}").getAsJsonObject();
+         for (String k : new String[]{"p", "q"}) {
+            if (o.has(k)) {
+               var a = o.getAsJsonArray(k);
+               double[] at = {mc.player.getX(), mc.player.getY(), mc.player.getZ()};
+               for (int i = 0; i < 3; i++) {
+                  a.set(i, new com.google.gson.JsonPrimitive(a.get(i).getAsDouble() + at[i]));
+               }
+            }
+         }
+
+         Fx.hear(o);
+      });
+   }
+
+   private void shoot(ClientGameTestContext c, String name, int... after) {
+      for (int i = 0; i < after.length; i++) {
+         c.waitTicks(after[i]);
+         c.takeScreenshot(name + i);
       }
    }
 }

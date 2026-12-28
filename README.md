@@ -12,6 +12,7 @@ A client mod for **Kingdom Depths**, the dungeon crawler on the Kingdom server. 
 - **Rarity colours** behind your items in every inventory, and a green arrow on anything better than what you're wearing.
 - **Buffs** with the time they have left.
 - **Potion key.** Drink a healing draught from anywhere in your bags.
+- **Spell effects.** The Mage's abilities with real fire, ice, lightning and light. Off, low, medium or crazy, under `O`. It's only the look: damage, range and timing are the server's.
 
 Everything can be moved, resized or hidden. Press `O`.
 
@@ -33,8 +34,8 @@ You can change all of them, either under `O` → *Keys...* or in Minecraft's own
 
 ## Installing
 
-1. Install [Fabric Loader](https://fabricmc.net/use/installer/) for Minecraft 26.1.2.
-2. Put [Fabric API](https://modrinth.com/mod/fabric-api) and the jar from the [latest release](https://github.com/Afosii/kingdom-depths-companion/releases/latest) into your `mods` folder.
+1. Install [Fabric Loader](https://fabricmc.net/use/installer/) for Minecraft 26.1.2 or 1.21.11.
+2. Put [Fabric API](https://modrinth.com/mod/fabric-api) and the jar for your version from the [latest release](https://github.com/Afosii/kingdom-depths-companion/releases/latest) into your `mods` folder.
 3. Join the server and walk into the Depths.
 
 Outside the Depths, and on every other server, it does nothing.
