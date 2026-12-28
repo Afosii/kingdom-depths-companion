@@ -334,7 +334,7 @@ public final class Fx {
    static double[] hand(Entity e) {
       Minecraft mc = Minecraft.getInstance();
       if (own(e)) {
-         var c = mc.gameRenderer.getMainCamera();
+         var c = mc.gameRenderer.mainCamera();
          Vec3 p = c.position();
          var f = c.forwardVector();
          var l = c.leftVector();
@@ -373,7 +373,7 @@ public final class Fx {
    // ------------------------------------------------------------------ shaking
 
    static void shake(double x, double y, double z, double strength, double reach) {
-      Vec3 c = Minecraft.getInstance().gameRenderer.getMainCamera().position();
+      Vec3 c = Minecraft.getInstance().gameRenderer.mainCamera().position();
       double d = Math.sqrt(c.distanceToSqr(x, y, z));
       shake = Math.min(1, Math.max(shake, strength * Math.max(0, 1 - d / reach)));
    }

@@ -41,7 +41,7 @@ public final class LayoutScreen extends Screen {
          c.shake = !c.shake;
          this.rebuildWidgets();
       }).bounds(x + 172, y + 24, 168, 20).build());
-      this.addRenderableWidget(Button.builder(Component.literal("Keys..."), b -> this.minecraft.setScreen(new KeysScreen(this))).bounds(x, y + 48, 110, 20).build());
+      this.addRenderableWidget(Button.builder(Component.literal("Keys..."), b -> this.minecraft.gui.setScreen(new KeysScreen(this))).bounds(x, y + 48, 110, 20).build());
       this.addRenderableWidget(Button.builder(Component.literal("Reset"), b -> Hud.PARTS.forEach(Part::restore)).bounds(x + 115, y + 48, 110, 20).build());
       this.addRenderableWidget(Button.builder(Component.literal("Done"), b -> this.onClose()).bounds(x + 230, y + 48, 110, 20).build());
    }
