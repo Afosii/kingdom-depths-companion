@@ -1,0 +1,154 @@
+package com.afosiio.depths.fx;
+
+import com.afosiio.depths.Companion;
+import com.afosiio.depths.mixin.RenderTypeMaker;
+import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.blaze3d.pipeline.DepthStencilState;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.shaders.UniformType;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import java.util.function.Consumer;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+
+// The only part that knows how this version of the game draws.
+final class Gpu {
+   // in the order they're drawn
+   enum Layer {
+      LIGHT(false), CHUNK(false), SOLID(true), GROUND(true), SMOKE(true), GLOW(true);
+
+      final boolean effect;
+      final Batch batch = new Batch();
+      private RenderType type;
+
+      Layer(boolean effect) {
+         this.effect = effect;
+      }
+   }
+
+   private Gpu() {
+   }
+
+   // Vertices waiting to be drawn: x y z u v colour, and for effects also kind+seed, two arguments, normal.
+   static final class Batch {
+      private static final int SIZE = 9;
+      private int[] data = new int[SIZE * 1024];
+      private int n;
+
+      void add(float x, float y, float z, float u, float v, int argb, int kindSeed, int args, int normal) {
+         if (this.n + SIZE > this.data.length) {
+            this.data = java.util.Arrays.copyOf(this.data, this.data.length * 2);
+         }
+
+         int[] d = this.data;
+         int i = this.n;
+         d[i] = Float.floatToRawIntBits(x);
+         d[i + 1] = Float.floatToRawIntBits(y);
+         d[i + 2] = Float.floatToRawIntBits(z);
+         d[i + 3] = Float.floatToRawIntBits(u);
+         d[i + 4] = Float.floatToRawIntBits(v);
+         d[i + 5] = argb;
+         d[i + 6] = kindSeed;
+         d[i + 7] = args;
+         d[i + 8] = normal;
+         this.n = i + SIZE;
+      }
+   }
+
+   private static RenderPipeline.Builder pipeline(String name, String shader) {
+      return RenderPipeline.builder()
+         .withLocation(Companion.id("pipeline/" + name))
+         .withVertexShader(Companion.id("core/" + shader))
+         .withFragmentShader(Companion.id("core/" + shader))
+         .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+         .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+         .withUniform("Fog", UniformType.UNIFORM_BUFFER)
+         .withCull(false);
+   }
+
+   private static DepthStencilState depth(boolean write, boolean onSurface) {
+      return onSurface ? new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), write, -1.0F, -10.0F) : new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), write);
+   }
+
+   private static RenderType type(Layer l) {
+      if (l.type == null) {
+         String name = "depths_" + l.name().toLowerCase(java.util.Locale.ROOT);
+         RenderPipeline.Builder b;
+         if (l.effect) {
+            b = pipeline(name, "fx").withUniform("Globals", UniformType.UNIFORM_BUFFER)
+               .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA))
+               .withDepthStencilState(depth(l == Layer.SOLID, l == Layer.GROUND))
+               .withVertexFormat(DefaultVertexFormat.ENTITY, VertexFormat.Mode.QUADS);
+            if (l == Layer.SMOKE || l == Layer.GLOW) {
+               b.withShaderDefine("NEAR_FADE");
+            }
+         } else {
+            b = pipeline(name, "lit").withSampler("Sampler0")
+               .withDepthStencilState(depth(l == Layer.CHUNK, l == Layer.LIGHT))
+               .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS);
+            if (l == Layer.LIGHT) {
+               b.withShaderDefine("ADDED").withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA));
+            }
+         }
+
+         RenderSetup.RenderSetupBuilder s = RenderSetup.builder(b.build()).bufferSize(RenderType.SMALL_BUFFER_SIZE);
+         if (!l.effect) {
+            s.withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS);
+         }
+
+         l.type = RenderTypeMaker.kingdomdepths$create(name, s.createRenderSetup());
+      }
+
+      return l.type;
+   }
+
+   // Calls `frame` once a frame when the world has been drawn, then draws what it left in the layers.
+   static void hook(Consumer<Pen> frame) {
+      Pen pen = new Pen();
+      LevelRenderEvents.END_MAIN.register(c -> {
+         Minecraft mc = Minecraft.getInstance();
+         Camera cam = mc.gameRenderer.getMainCamera();
+         if (mc.level == null || mc.player == null || !cam.isInitialized()) {
+            return;
+         }
+
+         pen.look(cam.position(), cam.leftVector(), cam.upVector(), cam.forwardVector(), mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+         frame.accept(pen);
+         MultiBufferSource.BufferSource out = mc.renderBuffers().bufferSource();
+         for (Layer l : Layer.values()) {
+            draw(l, out);
+         }
+      });
+   }
+
+   private static void draw(Layer l, MultiBufferSource.BufferSource out) {
+      Batch b = l.batch;
+      if (b.n == 0) {
+         return;
+      }
+
+      RenderType t = type(l);
+      VertexConsumer vc = out.getBuffer(t);
+      int[] d = b.data;
+      for (int i = 0; i < b.n; i += Batch.SIZE) {
+         vc.addVertex(Float.intBitsToFloat(d[i]), Float.intBitsToFloat(d[i + 1]), Float.intBitsToFloat(d[i + 2])).setColor(d[i + 5]).setUv(Float.intBitsToFloat(d[i + 3]), Float.intBitsToFloat(d[i + 4]));
+         if (l.effect) {
+            int k = d[i + 6];
+            int a = d[i + 7];
+            int n = d[i + 8];
+            vc.setUv1(k & 0xFFFF, k >>> 16).setUv2((short)a, a >> 16).setNormal((byte)n / 127F, (byte)(n >> 8) / 127F, (byte)(n >> 16) / 127F);
+         }
+      }
+
+      b.n = 0;
+      out.endBatch(t);
+   }
+}

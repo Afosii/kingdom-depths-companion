@@ -20,6 +20,8 @@ public final class Config {
    public boolean slotBorders = true;
    public boolean upgradeArrows = true;
    public float mapZoom = 0.8F;
+   public int effects = 3;                  // off, low, medium, crazy
+   public boolean shake = true;
 
    // where a piece of the HUD sits: a point of the screen (0, 0.5 or 1 each way) and the distance from it
    public static final class Place {
@@ -51,6 +53,7 @@ public final class Config {
                c.parts = c.parts == null ? new LinkedHashMap<>() : c.parts;
                c.parts.values().removeIf(java.util.Objects::isNull);
                c.mapZoom = Math.max(0.3F, Math.min(2.5F, c.mapZoom));
+               c.effects = Math.max(0, Math.min(3, c.effects));
                now = c;
             }
          }

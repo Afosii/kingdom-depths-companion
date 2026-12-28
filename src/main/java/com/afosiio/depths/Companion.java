@@ -1,5 +1,6 @@
 package com.afosiio.depths;
 
+import com.afosiio.depths.fx.Fx;
 import com.afosiio.depths.hud.Hud;
 import com.afosiio.depths.screen.LayoutScreen;
 import com.afosiio.depths.screen.MapScreen;
@@ -40,11 +41,13 @@ public final class Companion implements ClientModInitializer {
       KEYS.forEach(KeyMappingHelper::registerKeyMapping);
       Link.register();
       Hud.register();
+      Fx.register();
       ClientTickEvents.END_CLIENT_TICK.register(this::tick);
    }
 
    private void tick(Minecraft mc) {
       Link.tick(mc);
+      Fx.tick(mc);
       if (mc.player == null) {
          return;
       }

@@ -17,6 +17,7 @@ import net.minecraft.world.item.component.CustomModelData;
 // What the server last told us. Outside the Depths `on` is false and nothing in the mod draws or sends anything.
 public final class Depths {
    public static boolean on;
+   public static boolean effects;           // it tells us about spells, so we may draw them ourselves
    public static Hero hero = new Hero();
    public static FloorMap map;
    public static List<Mark> marks = List.of();
@@ -56,6 +57,7 @@ public final class Depths {
 
    static void reset() {
       on = false;
+      effects = false;
       hero = new Hero();
       map = null;
       marks = List.of();
