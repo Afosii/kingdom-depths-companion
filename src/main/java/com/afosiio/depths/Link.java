@@ -48,9 +48,9 @@ public final class Link {
    }
 
    static void register() {
-      PayloadTypeRegistry.serverboundPlay().register(HELLO, codec(HELLO));
-      PayloadTypeRegistry.serverboundPlay().register(ACT, codec(ACT));
-      PayloadTypeRegistry.clientboundPlay().register(HELLO, codec(HELLO));
+      PayloadTypeRegistry.playC2S().register(HELLO, codec(HELLO));
+      PayloadTypeRegistry.playC2S().register(ACT, codec(ACT));
+      PayloadTypeRegistry.playS2C().register(HELLO, codec(HELLO));
       listen(HUD, Depths::hud);
       listen(MAP, Depths::map);
       listen(LOOT, Depths::loot);
@@ -63,7 +63,7 @@ public final class Link {
    }
 
    private static void listen(CustomPacketPayload.Type<Message> type, Consumer<JsonObject> to) {
-      PayloadTypeRegistry.clientboundPlay().register(type, codec(type));
+      PayloadTypeRegistry.playS2C().register(type, codec(type));
       ClientPlayNetworking.registerGlobalReceiver(type, (m, c) -> read(m, to));
    }
 

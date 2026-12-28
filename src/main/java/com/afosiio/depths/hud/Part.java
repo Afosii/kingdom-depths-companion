@@ -1,7 +1,7 @@
 package com.afosiio.depths.hud;
 
 import com.afosiio.depths.Config;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 
 // One movable piece of the HUD. It draws itself from 0,0 to width,height; where that is on the screen comes from Config.
 public abstract class Part {
@@ -20,7 +20,7 @@ public abstract class Part {
    public abstract int height();
 
    // sample: drawn in the layout editor, where there may be nothing real to show
-   public abstract void draw(GuiGraphicsExtractor g, float delta, boolean sample);
+   public abstract void draw(GuiGraphics g, float delta, boolean sample);
 
    public Config.Place place() {
       return Config.get().parts.computeIfAbsent(this.id, k -> this.copy());
@@ -71,7 +71,14 @@ public abstract class Part {
       return middle < screen / 3F ? 0 : middle > screen * 2F / 3F ? 1 : 0.5F;
    }
 
-   public void render(GuiGraphicsExtractor g, float delta, boolean sample) {
+   public static void outline(GuiGraphics g, int x, int y, int w, int h, int c) {
+      g.fill(x, y, x + w, y + 1, c);
+      g.fill(x, y + h - 1, x + w, y + h, c);
+      g.fill(x, y + 1, x + 1, y + h - 1, c);
+      g.fill(x + w - 1, y + 1, x + w, y + h - 1, c);
+   }
+
+   public void render(GuiGraphics g, float delta, boolean sample) {
       g.pose().pushMatrix();
       g.pose().translate(this.x(g.guiWidth()), this.y(g.guiHeight()));
       g.pose().scale(this.place().scale, this.place().scale);

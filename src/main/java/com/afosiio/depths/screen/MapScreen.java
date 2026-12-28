@@ -3,7 +3,7 @@ package com.afosiio.depths.screen;
 import com.afosiio.depths.Companion;
 import com.afosiio.depths.Depths;
 import com.afosiio.depths.hud.MapPart;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -42,8 +42,8 @@ public final class MapScreen extends Screen {
    }
 
    @Override
-   public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-      super.extractRenderState(g, mouseX, mouseY, delta);
+   public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+      super.render(g, mouseX, mouseY, delta);
       Depths.FloorMap m = Depths.map;
       if (!Depths.on || m == null || this.minecraft.player == null) {
          this.onClose();
@@ -64,7 +64,7 @@ public final class MapScreen extends Screen {
       double pz = this.minecraft.player.getZ() - m.oz();
       MapPart.arrow(g, cx + (float)((px - this.x) * this.zoom), cy + (float)((pz - this.z) * this.zoom), this.minecraft.player.getYRot(), 0xFFFFFFFF);
       g.disableScissor();
-      g.centeredText(this.font, m.title() + "  -  " + m.seen() + " of " + m.total() + " rooms found", this.width / 2, 11, 0xFFE8DCC0);
+      g.drawCenteredString(this.font, m.title() + "  -  " + m.seen() + " of " + m.total() + " rooms found", this.width / 2, 11, 0xFFE8DCC0);
       int kx = left;
       for (String[] k : KEY) {
          int w = this.font.width(k[1]) + 20;
@@ -73,7 +73,7 @@ public final class MapScreen extends Screen {
          }
 
          MapPart.dot(g, kx + 5, this.height - 17, 2, MapPart.colour(k[0]));
-         g.text(this.font, k[1], kx + 11, this.height - 21, 0xFFB9AD93, true);
+         g.drawString(this.font, k[1], kx + 11, this.height - 21, 0xFFB9AD93, true);
          kx += w;
       }
    }

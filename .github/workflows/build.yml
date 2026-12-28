@@ -14,7 +14,22 @@ jobs:
         with:
           gradle-version: '9.9.4'
       - run: gradle build
+      - run: gradle runShots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: shots
+          path: |
+            build/shots/screenshots/
+            build/shots/logs/latest.log
+            build/shots/crash-reports/
       - uses: actions/upload-artifact@v7
         with:
           name: kingdom-depths-companion
           path: build/libs/
+      - name: signatures
+        if: failure()
+        run: |
+          set +e
+          for j in $(find ~/.gradle .gradle build -name '*.jar' | grep -i 'minecraft-' | grep -i '1.21.11' | grep -v sources); do echo "$j"; javap -p -cp $j net.minecraft.client.gui.screens.inventory.AbstractContainerScreen | grep -i 'slot('; done
+          true

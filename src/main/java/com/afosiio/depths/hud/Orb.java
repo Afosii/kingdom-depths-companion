@@ -5,7 +5,7 @@ import com.afosiio.depths.Depths;
 import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 
 // A glass orb that fills with life or with the class's resource.
 public final class Orb extends Part {
@@ -32,7 +32,7 @@ public final class Orb extends Part {
    }
 
    @Override
-   public void draw(GuiGraphicsExtractor g, float delta, boolean sample) {
+   public void draw(GuiGraphics g, float delta, boolean sample) {
       double[] v = sample && !Depths.on ? new double[]{70, 100, 0} : this.value.apply(Depths.hero);
       double part = Math.max(0, Math.min(1, v[0] / v[1]));
       float step = Math.min(1, delta * 0.25F);
@@ -78,10 +78,10 @@ public final class Orb extends Part {
       g.fill(mid - 15, mid - 14, mid - 12, mid - 9, 0x38FFFFFF);
       Font font = Minecraft.getInstance().font;
       String t = shortNum(v[0]);
-      g.text(font, t, mid - font.width(t) / 2, mid - 4, 0xFFFFFFFF, true);
+      g.drawString(font, t, mid - font.width(t) / 2, mid - 4, 0xFFFFFFFF, true);
       if (v[2] > 0) {
          String s = "+" + shortNum(v[2]);
-         g.text(font, s, mid - font.width(s) / 2, mid + 6, 0xFF9BE4FF, true);
+         g.drawString(font, s, mid - font.width(s) / 2, mid + 6, 0xFF9BE4FF, true);
       }
    }
 
@@ -89,14 +89,14 @@ public final class Orb extends Part {
       return (int)Math.round(Math.sqrt(Math.max(0, r * r - row * row)));
    }
 
-   private static void disc(GuiGraphicsExtractor g, int x, int y, int r, int c) {
+   private static void disc(GuiGraphics g, int x, int y, int r, int c) {
       for (int row = -r; row <= r; row++) {
          int h = half(r, row);
          g.fill(x - h, y + row, x + h, y + row + 1, c);
       }
    }
 
-   private static void ring(GuiGraphicsExtractor g, int x, int y, int r, int c) {
+   private static void ring(GuiGraphics g, int x, int y, int r, int c) {
       for (int row = -r; row <= r; row++) {
          int h = half(r, row);
          int w = Math.max(1, h - half(r - 1, row));

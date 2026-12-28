@@ -5,7 +5,7 @@ import com.afosiio.depths.Config;
 import com.afosiio.depths.Link;
 import com.afosiio.depths.hud.Hud;
 import com.afosiio.depths.hud.Part;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -58,8 +58,8 @@ public final class LayoutScreen extends Screen {
    }
 
    @Override
-   public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-      super.extractRenderState(g, mouseX, mouseY, delta);
+   public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+      super.render(g, mouseX, mouseY, delta);
       Part over = this.held != null ? this.held : this.at(mouseX, mouseY);
       for (Part p : Hud.PARTS) {
          p.render(g, delta, true);
@@ -69,15 +69,15 @@ public final class LayoutScreen extends Screen {
          int h = Math.round(p.height() * p.place().scale);
          if (!p.place().shown) {
             g.fill(x, y, x + w, y + h, 0xB0201010);
-            g.centeredText(this.font, "hidden", x + w / 2, y + h / 2 - 4, 0xFFFF7A66);
+            g.drawCenteredString(this.font, "hidden", x + w / 2, y + h / 2 - 4, 0xFFFF7A66);
          }
 
-         g.outline(x - 1, y - 1, w + 2, h + 2, p == over ? 0xFFFFE6A8 : 0x60FFFFFF);
+         Part.outline(g, x - 1, y - 1, w + 2, h + 2, p == over ? 0xFFFFE6A8 : 0x60FFFFFF);
       }
 
-      g.centeredText(this.font, "Drag to move  -  scroll to resize  -  right-click to hide or show", this.width / 2, this.height / 2 - 40, 0xFFE8DCC0);
+      g.drawCenteredString(this.font, "Drag to move  -  scroll to resize  -  right-click to hide or show", this.width / 2, this.height / 2 - 40, 0xFFE8DCC0);
       if (over != null) {
-         g.centeredText(this.font, over.title + "  " + Math.round(over.place().scale * 100) + "%", this.width / 2, this.height / 2 - 27, 0xFFFFE6A8);
+         g.drawCenteredString(this.font, over.title + "  " + Math.round(over.place().scale * 100) + "%", this.width / 2, this.height / 2 - 27, 0xFFFFE6A8);
       }
    }
 

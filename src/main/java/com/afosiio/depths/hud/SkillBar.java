@@ -7,7 +7,7 @@ import java.util.Locale;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 
 // The four abilities on a bar of their own above the experience bar. While it's shown, the server keeps them out of the
 // hotbar, so all nine slots there are free.
@@ -37,7 +37,7 @@ public final class SkillBar extends Part {
    }
 
    @Override
-   public void draw(GuiGraphicsExtractor g, float delta, boolean sample) {
+   public void draw(GuiGraphics g, float delta, boolean sample) {
       Font font = Minecraft.getInstance().font;
       long now = System.currentTimeMillis();
       for (int i = 0; i < 4; i++) {
@@ -45,10 +45,10 @@ public final class SkillBar extends Part {
          int x = i * (CELL + GAP);
          boolean down = now - this.pressed[i] < 120;
          g.fill(x, 0, x + CELL, CELL, 0xFF120E0C);
-         g.outline(x + 1, 1, CELL - 2, CELL - 2, down ? 0xFFFFE6A8 : 0xFF6B5836);
+         Part.outline(g, x + 1, 1, CELL - 2, CELL - 2, down ? 0xFFFFE6A8 : 0xFF6B5836);
          g.fill(x + 2, 2, x + CELL - 2, CELL - 2, 0xFF241D22);
          if (a != null) {
-            g.item(a.icon(), x + 3, 3);
+            g.renderItem(a.icon(), x + 3, 3);
             shade(g, font, a, x + 3, 3, i, this.readyAt, this.flash, now);
          }
 
@@ -60,14 +60,14 @@ public final class SkillBar extends Part {
             g.pose().translate(x + 2, CELL - 1 - 8 * s);
             g.pose().scale(s, s);
             g.fill(-1, -1, font.width(name) + 1, 9, 0xC0120E0C);
-            g.text(font, name, 0, 0, 0xFFFFE6A8, true);
+            g.drawString(font, name, 0, 0, 0xFFFFE6A8, true);
             g.pose().popMatrix();
          }
       }
    }
 
    // Over a 16x16 icon: dark while it cools down, blue while there's not enough to pay for it, a flash when it's back.
-   static void shade(GuiGraphicsExtractor g, Font font, Depths.Ability a, int x, int y, int i, long[] readyAt, long[] flash, long now) {
+   static void shade(GuiGraphics g, Font font, Depths.Ability a, int x, int y, int i, long[] readyAt, long[] flash, long now) {
       if (a.locked()) {
          g.fill(x, y, x + 16, y + 16, 0xC0000000);
          return;
@@ -79,7 +79,7 @@ public final class SkillBar extends Part {
          g.fill(x, y, x + 16, y + 16, 0x60000000);
          g.fill(x, y + 16 - h, x + 16, y + 16, 0xA0000000);
          String s = left >= 9950 ? String.valueOf((left + 999) / 1000) : String.format(Locale.ROOT, "%.1f", left / 1000.0);
-         g.centeredText(font, s, x + 8, y + 4, 0xFFFFFFFF);
+         g.drawCenteredString(font, s, x + 8, y + 4, 0xFFFFFFFF);
          readyAt[i] = now + left;
          return;
       }

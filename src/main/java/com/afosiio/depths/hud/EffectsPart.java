@@ -5,7 +5,7 @@ import com.afosiio.depths.Depths;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 
 // What is strengthening or weakening you right now, with the time left. Empty while nothing is.
 public final class EffectsPart extends Part {
@@ -26,7 +26,7 @@ public final class EffectsPart extends Part {
    }
 
    @Override
-   public void draw(GuiGraphicsExtractor g, float delta, boolean sample) {
+   public void draw(GuiGraphics g, float delta, boolean sample) {
       long now = System.currentTimeMillis();
       List<Depths.Effect> all = Depths.hero.effects.stream().filter(e -> e.until() > now).limit(MOST).toList();
       if (all.isEmpty() && sample) {
@@ -40,8 +40,8 @@ public final class EffectsPart extends Part {
          String left = (e.until() - now + 999) / 1000 + "s";
          g.fill(0, y, this.width(), y + 10, 0x80100D10);
          g.fill(0, y, 2, y + 10, c);
-         g.text(font, font.plainSubstrByWidth(e.name(), 66), 5, y + 1, 0xFFE8DCC0, true);
-         g.text(font, left, this.width() - font.width(left) - 2, y + 1, c, true);
+         g.drawString(font, font.plainSubstrByWidth(e.name(), 66), 5, y + 1, 0xFFE8DCC0, true);
+         g.drawString(font, left, this.width() - font.width(left) - 2, y + 1, c, true);
          y -= 11;
       }
    }

@@ -6,7 +6,7 @@ import com.afosiio.depths.Depths;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.phys.Vec3;
 
 // The minimap: the rooms found so far around you, north up.
@@ -29,13 +29,13 @@ public final class MapPart extends Part {
    }
 
    @Override
-   public void draw(GuiGraphicsExtractor g, float delta, boolean sample) {
+   public void draw(GuiGraphics g, float delta, boolean sample) {
       Depths.FloorMap m = Depths.map;
       Minecraft mc = Minecraft.getInstance();
       if (m == null || mc.player == null) {
          if (sample) {
             frame(g, 0, 0, SIZE, SIZE);
-            g.centeredText(mc.font, "Minimap", SIZE / 2, SIZE / 2 - 4, 0xFFB9AD93);
+            g.drawCenteredString(mc.font, "Minimap", SIZE / 2, SIZE / 2 - 4, 0xFFB9AD93);
          }
 
          return;
@@ -62,19 +62,19 @@ public final class MapPart extends Part {
          }
       }
 
-      g.text(mc.font, m.title(), 1, SIZE + 2, 0xFFE8DCC0, true);
+      g.drawString(mc.font, m.title(), 1, SIZE + 2, 0xFFE8DCC0, true);
       String n = m.seen() + "/" + m.total();
-      g.text(mc.font, n, SIZE - mc.font.width(n) - 1, SIZE + 2, 0xFFA99F8A, true);
+      g.drawString(mc.font, n, SIZE - mc.font.width(n) - 1, SIZE + 2, 0xFFA99F8A, true);
    }
 
-   public static void frame(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+   public static void frame(GuiGraphics g, int x, int y, int w, int h) {
       g.fill(x, y, x + w, y + h, 0xC8100D10);
-      g.outline(x, y, w, h, 0xFF120E0C);
-      g.outline(x + 1, y + 1, w - 2, h - 2, 0xFF6B5836);
+      Part.outline(g, x, y, w, h, 0xFF120E0C);
+      Part.outline(g, x + 1, y + 1, w - 2, h - 2, 0xFF6B5836);
    }
 
    // Draws the floor with the point px,pz of it at cx,cy.
-   public static void paint(GuiGraphicsExtractor g, Depths.FloorMap m, float cx, float cy, double px, double pz, float zoom, Font font, boolean names) {
+   public static void paint(GuiGraphics g, Depths.FloorMap m, float cx, float cy, double px, double pz, float zoom, Font font, boolean names) {
       int base = TINT.getOrDefault(m.realm(), 0xFF8A8276);
       g.pose().pushMatrix();
       g.pose().translate(cx, cy);
@@ -87,7 +87,7 @@ public final class MapPart extends Part {
       for (Depths.Room r : m.rooms()) {
          boolean here = px >= r.x1() && px < r.x2() && pz >= r.z1() && pz < r.z2();
          if (r.sign().equals("?")) {
-            g.outline(r.x1(), r.z1(), r.x2() - r.x1(), r.z2() - r.z1(), 0x90A09880);
+            Part.outline(g, r.x1(), r.z1(), r.x2() - r.x1(), r.z2() - r.z1(), 0x90A09880);
             continue;
          }
 
@@ -110,7 +110,7 @@ public final class MapPart extends Part {
          if (k.kind().equals("ally")) {
             arrow(g, x, y, k.yaw(), k.life() <= 0 ? 0xFF808080 : k.life() < 0.35 ? 0xFFFF6A5A : 0xFF6CC4FF);
             if (names) {
-               g.centeredText(font, k.name(), Math.round(x), Math.round(y) - 13, 0xFF9AD6FF);
+               g.drawCenteredString(font, k.name(), Math.round(x), Math.round(y) - 13, 0xFF9AD6FF);
             }
          } else {
             dot(g, x, y, 3, colour(k.kind()));
@@ -133,7 +133,7 @@ public final class MapPart extends Part {
       };
    }
 
-   public static void dot(GuiGraphicsExtractor g, float x, float y, int r, int c) {
+   public static void dot(GuiGraphics g, float x, float y, int r, int c) {
       g.pose().pushMatrix();
       g.pose().translate(x, y);
       g.pose().rotate((float)Math.PI / 4);
@@ -143,7 +143,7 @@ public final class MapPart extends Part {
    }
 
    // points where the yaw looks (0 = south, which is down on the map)
-   public static void arrow(GuiGraphicsExtractor g, float x, float y, float yaw, int c) {
+   public static void arrow(GuiGraphics g, float x, float y, float yaw, int c) {
       g.pose().pushMatrix();
       g.pose().translate(x, y);
       g.pose().rotate((float)Math.toRadians(yaw + 180));

@@ -3,7 +3,7 @@ package com.afosiio.depths.screen;
 import com.afosiio.depths.Companion;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -72,16 +72,16 @@ public final class KeysScreen extends Screen {
    }
 
    @Override
-   public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-      super.extractRenderState(g, mouseX, mouseY, delta);
+   public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+      super.render(g, mouseX, mouseY, delta);
       int y = this.top();
-      g.centeredText(this.font, "Click a key to change it. Esc clears it.", this.width / 2, y - 16, 0xFFE8DCC0);
+      g.drawCenteredString(this.font, "Click a key to change it. Esc clears it.", this.width / 2, y - 16, 0xFFE8DCC0);
       for (KeyMapping k : Companion.KEYS) {
          String name = Component.translatable(k.getName()).getString();
-         g.text(this.font, name, this.width / 2 - 4 - this.font.width(name), y + 5, 0xFFE8DCC0, true);
+         g.drawString(this.font, name, this.width / 2 - 4 - this.font.width(name), y + 5, 0xFFE8DCC0, true);
          KeyMapping o = this.clash(k);
          if (o != null) {
-            g.text(this.font, "also: " + Component.translatable(o.getName()).getString(), this.width / 2 + 116, y + 5, 0xFFFF7A66, true);
+            g.drawString(this.font, "also: " + Component.translatable(o.getName()).getString(), this.width / 2 + 116, y + 5, 0xFFFF7A66, true);
          }
 
          y += 20;

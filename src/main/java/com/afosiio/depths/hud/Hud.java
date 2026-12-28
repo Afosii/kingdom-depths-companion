@@ -10,7 +10,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.Identifier;
 
 public final class Hud {
@@ -45,11 +45,11 @@ public final class Hud {
          boolean up = Depths.on && SKILLS.place().shown && SKILLS.y(g.guiHeight()) < g.guiHeight() - 48 && SKILLS.y(g.guiHeight()) > g.guiHeight() - 80;
          g.pose().pushMatrix();
          g.pose().translate(0, up ? -26 : 0);
-         old.extractRenderState(g, d);
+         old.render(g, d);
          g.pose().popMatrix();
       });
       // the vanilla effect icons sit where the minimap is
-      HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, old -> (g, d) -> {
+      HudElementRegistry.replaceElement(VanillaHudElements.STATUS_EFFECTS, old -> (g, d) -> {
          boolean aside = Depths.on && Depths.map != null && MAP.place().shown && MAP.y(g.guiHeight()) < 50
             && MAP.x(g.guiWidth()) + MAP.width() * MAP.place().scale > g.guiWidth() - 60;
          g.pose().pushMatrix();
@@ -57,7 +57,7 @@ public final class Hud {
             g.pose().translate(MAP.x(g.guiWidth()) - g.guiWidth() - 2, 0);
          }
 
-         old.extractRenderState(g, d);
+         old.render(g, d);
          g.pose().popMatrix();
       });
    }
@@ -65,12 +65,12 @@ public final class Hud {
    private static void hide(Identifier element, BooleanSupplier when) {
       HudElementRegistry.replaceElement(element, old -> (g, d) -> {
          if (!when.getAsBoolean()) {
-            old.extractRenderState(g, d);
+            old.render(g, d);
          }
       });
    }
 
-   private static void parts(GuiGraphicsExtractor g, DeltaTracker d) {
+   private static void parts(GuiGraphics g, DeltaTracker d) {
       Minecraft mc = Minecraft.getInstance();
       if (!Depths.on || mc.options.hideGui || mc.player == null || mc.screen instanceof com.afosiio.depths.screen.LayoutScreen) {
          return;
@@ -84,7 +84,7 @@ public final class Hud {
    }
 
    // With the skill bar hidden the abilities stay in the hotbar. On those four slots: a shade that runs out with the cooldown, the seconds left and the key.
-   private static void abilities(GuiGraphicsExtractor g, DeltaTracker d) {
+   private static void abilities(GuiGraphics g, DeltaTracker d) {
       Minecraft mc = Minecraft.getInstance();
       if (!Depths.on || SKILLS.place().shown || mc.options.hideGui || mc.player == null || mc.player.isSpectator()) {
          return;
@@ -105,7 +105,7 @@ public final class Hud {
             g.pose().pushMatrix();
             g.pose().translate(x - 1, y - 2);
             g.pose().scale(0.6F, 0.6F);
-            g.text(mc.font, SkillBar.shortKey(k), 0, 0, 0xFFFFE6A8, true);
+            g.drawString(mc.font, SkillBar.shortKey(k), 0, 0, 0xFFFFE6A8, true);
             g.pose().popMatrix();
          }
       }
