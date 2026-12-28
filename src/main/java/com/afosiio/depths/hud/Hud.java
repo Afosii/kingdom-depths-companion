@@ -72,7 +72,7 @@ public final class Hud {
 
    private static void parts(GuiGraphicsExtractor g, DeltaTracker d) {
       Minecraft mc = Minecraft.getInstance();
-      if (!Depths.on || mc.options.hideGui || mc.player == null || mc.screen instanceof com.afosiio.depths.screen.LayoutScreen) {
+      if (!Depths.on || mc.gui.hud.isHidden() || mc.player == null || mc.gui.screen() instanceof com.afosiio.depths.screen.LayoutScreen) {
          return;
       }
 
@@ -86,7 +86,7 @@ public final class Hud {
    // With the skill bar hidden the abilities stay in the hotbar. On those four slots: a shade that runs out with the cooldown, the seconds left and the key.
    private static void abilities(GuiGraphicsExtractor g, DeltaTracker d) {
       Minecraft mc = Minecraft.getInstance();
-      if (!Depths.on || SKILLS.place().shown || mc.options.hideGui || mc.player == null || mc.player.isSpectator()) {
+      if (!Depths.on || SKILLS.place().shown || mc.gui.hud.isHidden() || mc.player == null || mc.player.isSpectator()) {
          return;
       }
 

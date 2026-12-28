@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "kingdomdepths-gametest",
+  "version": "1",
+  "environment": "client",
+  "entrypoints": {
+    "preLaunch": ["com.afosiio.depths.Graphics"],
+    "fabric-client-gametest": ["com.afosiio.depths.Shots"]
+  }
+}

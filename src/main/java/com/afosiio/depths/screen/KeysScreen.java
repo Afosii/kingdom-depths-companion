@@ -112,7 +112,7 @@ public final class KeysScreen extends Screen {
 
    @Override
    public void onClose() {
-      this.minecraft.setScreen(this.back);
+      this.minecraft.gui.setScreen(this.back);
    }
 
    @Override
