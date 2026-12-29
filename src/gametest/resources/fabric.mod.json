@@ -5,6 +5,6 @@
   "environment": "client",
   "entrypoints": {
     "preLaunch": ["com.afosiio.depths.Graphics"],
-    "fabric-client-gametest": ["com.afosiio.depths.Shots"]
+    "fabric-client-gametest": ["com.afosiio.depths.Shots", "com.afosiio.depths.Looks"]
   }
 }

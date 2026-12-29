@@ -32,6 +32,11 @@ final class Pen {
       return Math.sqrt(dx * dx + dy * dy + dz * dz);
    }
 
+   // which way we are from there
+   double[] toward(double x, double y, double z) {
+      return Shapes.unit(this.cx - x, this.cy - y, this.cz - z);
+   }
+
    Pen kind(int kind, int seed) {
       this.kindSeed = kind & 0xFFFF | (seed & 0x7FFF) << 16;
       this.args = 0;
