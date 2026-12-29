@@ -50,9 +50,9 @@ public final class MapPart extends Part {
       paint(g, m, SIZE / 2F, SIZE / 2F, px, pz, zoom, mc.font, false);
       arrow(g, SIZE / 2F, SIZE / 2F, mc.player.getYRot(), 0xFFFFFFFF);
       g.disableScissor();
-      // the way down and the Warden stay on the edge while they're out of sight
+      // the way down, the Warden and a fallen friend stay on the edge while they're out of sight
       for (Depths.Mark k : Depths.marks) {
-         if (k.kind().equals("down") || k.kind().equals("warden")) {
+         if (k.kind().equals("down") || k.kind().equals("warden") || k.kind().equals("fallen")) {
             float x = (float)((k.x() - px) * zoom);
             float y = (float)((k.z() - pz) * zoom);
             float far = Math.max(Math.abs(x), Math.abs(y)) / (SIZE / 2F - 6);
@@ -97,6 +97,7 @@ public final class MapPart extends Part {
       }
 
       g.pose().popMatrix();
+      way(g, m, cx, cy, px, pz, zoom);
       for (Depths.Room r : m.rooms()) {
          int c = colour(r.sign());
          if (c != 0) {
@@ -118,6 +119,32 @@ public final class MapPart extends Part {
       }
    }
 
+   // the guiding trail, with a light running along it
+   private static void way(GuiGraphicsExtractor g, Depths.FloorMap m, float cx, float cy, double px, double pz, float zoom) {
+      Depths.Route r = Depths.route;
+      Minecraft mc = Minecraft.getInstance();
+      if (r == null || mc.player == null) {
+         return;
+      }
+
+      int from = 0;
+      double most = 1e9;
+      for (int i = 0; i < r.points().length; i++) {
+         double d = Math.hypot(r.points()[i][0] - mc.player.getX(), r.points()[i][2] - mc.player.getZ());
+         if (d < most) {
+            most = d;
+            from = i;
+         }
+      }
+
+      int run = (int)(System.currentTimeMillis() / 70 % 14);
+      for (int i = from + 2; i < r.points().length; i++) {
+         float x = cx + (float)((r.points()[i][0] - m.ox() - px) * zoom), y = cy + (float)((r.points()[i][2] - m.oz() - pz) * zoom);
+         boolean lit = (i - run) % 14 == 0;
+         g.fill(Math.round(x) - 1, Math.round(y) - 1, Math.round(x) + 1, Math.round(y) + 1, lit ? 0xFFFFFFFF : r.gold() ? 0xFFFFC83D : 0xFF74F0D2);
+      }
+   }
+
    public static int colour(String sign) {
       return switch (sign) {
          case "shrine" -> 0xFF6FE0FF;
@@ -129,6 +156,7 @@ public final class MapPart extends Part {
          case "down" -> 0xFFB45CFF;
          case "well" -> 0xFF4F8DFF;
          case "captive" -> 0xFFFFA04A;
+         case "fallen" -> 0xFF7FE6F2;
          default -> 0;
       };
    }

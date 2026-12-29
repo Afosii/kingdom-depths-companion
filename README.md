@@ -13,6 +13,10 @@ A client mod for **Kingdom Depths**, the dungeon crawler on the Kingdom server. 
 - **Buffs** with the time they have left.
 - **Potion key.** Drink a healing draught from anywhere in your bags.
 - **Ability effects for all four classes.** Real fire, ice, lightning and light, floors that split open, chains, bone, blood and ghosts. Off, low, medium or crazy, in the HUD settings (`O` or `J`). It's only the look: damage, range and timing are the server's.
+- **Bosses, Wardens, elites and the Necromancer's servants** wear horns, crowns, chains and fire that the game itself can't give them.
+- **The way down** as running light on the floor and a line on the maps, and a soul light where a friend has fallen.
+
+![Bosses, servants and a raised friend with the mod](docs/looks.jpg)
 
 Everything can be moved, resized or hidden. Press `O` (`J` on 26.2 and newer).
 

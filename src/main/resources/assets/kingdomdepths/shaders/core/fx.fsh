@@ -361,6 +361,7 @@ vec4 bone(vec2 seed) {
     vec3 c = mix(vec3(0.60, 0.50, 0.36), vec3(0.95, 0.90, 0.78), clamp(n * 1.1 + 0.1, 0.0, 1.0)) * (0.86 + 0.2 * grain) * (1.0 - pit * 0.45);
     float foot = smoothstep(-0.4, -1.0, uv.y);
     c = mix(c, vec3(0.16, 0.12, 0.09), foot * 0.55);
+    c = mix(c, vec3(0.13, 0.11, 0.12) * (0.6 + 0.8 * n), arg.y);          // charred
     float rim = pow(1.0 - abs(dot(normalize(normal), normalize(at))), 3.0);
     return vec4(c * f * 0.92 + tint.rgb * (rim * 0.45 + foot * arg.x * 0.6), 1.0);
 }
@@ -383,6 +384,8 @@ vec4 iron(vec2 seed) {
     float shine = pow(max(0.0, dot(n, normalize(SKY + v))), 18.0);
     float edge = smoothstep(0.80, 0.98, max(abs(uv.x), abs(uv.y)));
     vec3 c = mix(vec3(0.11, 0.11, 0.13), vec3(0.34, 0.35, 0.39), worn) * f + vec3(0.8, 0.85, 0.95) * shine * 0.55 + vec3(0.26) * edge * f;
+    vec3 gold = mix(vec3(0.42, 0.25, 0.07), vec3(0.93, 0.69, 0.26), worn) * f + vec3(1.0, 0.9, 0.6) * shine * 0.7 + vec3(0.30, 0.22, 0.08) * edge * f;
+    c = mix(c, gold, arg.y);
     return vec4(c + tint.rgb * (edge * 0.55 + pow(1.0 - abs(dot(n, v)), 3.0) * 0.5) * arg.x, 1.0);
 }
 
@@ -416,6 +419,18 @@ vec4 wind(float t, vec2 seed) {
     return vec4(tint.rgb * i * 0.75 + vec3(1.0) * streak * i * 0.4, i * 0.10);
 }
 
+// the way to go, lying on the ground: uv.x along it in blocks, uv.y across
+vec4 path(float t, vec2 seed) {
+    float y = abs(uv.y);
+    float n = fbm(vec2(uv.x * 0.9 - t * 0.9, uv.y * 1.5) + seed), n2 = fbm(vec2(uv.x * 2.6 - t * 2.1, uv.y * 2.2) - seed);
+    float body = pow(max(0.0, 1.0 - y), 1.4) * (0.10 + 0.75 * smoothstep(0.35, 0.8, n) * n2);
+    float thread = smoothstep(0.13, 0.0, abs(y - 0.70 - (n - 0.5) * 0.30)) * (0.25 + 0.5 * n2);
+    float f = fract((uv.x + y * 0.62 - t * 2.3) / 2.6);                   // arrowheads that run ahead of you
+    float arrow = smoothstep(0.78, 0.97, f) * smoothstep(1.0, 0.975, f) * smoothstep(0.86, 0.62, y);
+    float wake = smoothstep(0.35, 0.97, f) * smoothstep(1.0, 0.975, f) * smoothstep(0.7, 0.1, y) * 0.22;
+    return vec4(tint.rgb * (body + thread + arrow * 0.9 + wake) + mix(tint.rgb, vec3(1.0), 0.8) * arrow * 0.5, 0.0);
+}
+
 void main() {
     float t = GameTime * 1200.0 + float(kind.y) * 0.013;
     vec2 seed = vec2(float(kind.y % 97) * 1.31, float(kind.y / 97) * 2.17);
@@ -443,6 +458,7 @@ void main() {
         case 20: c = ghost(t, seed); break;
         case 21: c = wind(t, seed); break;
         case 22: c = iron(seed); break;
+        case 23: c = path(t, seed); break;
         default: c = glow(); break;
     }
     float strength = tint.a;
