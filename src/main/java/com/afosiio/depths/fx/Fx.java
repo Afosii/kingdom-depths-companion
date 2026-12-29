@@ -62,6 +62,7 @@ public final class Fx {
 
    public static void reset() {
       clear();
+      Worn.forget();
       said = false;
    }
 
@@ -73,13 +74,12 @@ public final class Fx {
       DOTS.clear();
       STONE.clear();
       Acts.clear();
+      Worn.clear();
       shake = 0;
    }
 
-   static void show(Show s) {
-      if (SHOWS.size() + FRESH.size() < 400) {
-         FRESH.add(s);
-      }
+   static boolean show(Show s) {
+      return SHOWS.size() + FRESH.size() < 400 && FRESH.add(s);
    }
 
    static void later(double secs, Runnable then) {
@@ -133,6 +133,8 @@ public final class Fx {
       }
 
       now += dt;
+      Path.keep();
+      Worn.keep();
       int lv = level();
       much = MUCH[lv];
       DOTS.most = DOTS_MOST[lv];
@@ -262,6 +264,11 @@ public final class Fx {
          return;
       }
 
+      if (o.get("k").getAsString().equals("looks")) {
+         Worn.hear(o);
+         return;
+      }
+
       double[] p = at(o, "p"), q = at(o, "q");
       Hue e = Hue.of(o.has("e") ? o.get("e").getAsString() : "");
       double r = o.has("r") ? o.get("r").getAsDouble() : 0, t = o.has("t") ? o.get("t").getAsDouble() : 0;
@@ -282,6 +289,7 @@ public final class Fx {
             show(new Rift(e, p[0], p[1], p[2], q));
             show(new Rift(e, q[0], q[1], q[2], null));
          }
+         case "raise" -> show(new Ascend(who, p));
          case "star" -> STARS.put(who, e);
          case "orbit" -> show(new Orbit(e, who, o.get("n").getAsInt(), r, t));
          default -> {
