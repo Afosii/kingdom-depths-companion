@@ -27,6 +27,7 @@ public final class Link {
    private static final CustomPacketPayload.Type<Message> MAP = type("map");
    private static final CustomPacketPayload.Type<Message> LOOT = type("loot");
    private static final CustomPacketPayload.Type<Message> FX = type("fx");
+   private static final CustomPacketPayload.Type<Message> TRAIL = type("trail");
    private static final CustomPacketPayload.Type<Message> ACT = type("act");
    private static boolean greeted;
    private static int wait;
@@ -57,11 +58,14 @@ public final class Link {
       listen(MAP, Depths::map);
       listen(LOOT, Depths::loot);
       listen(FX, Fx::hear);
+      listen(TRAIL, Depths::trail);
       ClientPlayNetworking.registerGlobalReceiver(HELLO, (m, c) -> read(m, o -> {
          Depths.reset();
          Fx.reset();
          Depths.effects = o.has("fx");
-         Depths.allEffects = Depths.effects && o.get("fx").getAsInt() >= 2;
+         Depths.news = Depths.effects ? Math.min(3, o.get("fx").getAsInt()) : 0;
+         Depths.allEffects = Depths.news >= 2;
+         Depths.trails = o.has("trail");
          Depths.on = o.get("on").getAsBoolean() && o.get("p").getAsInt() == PROTOCOL;
       }));
       ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> forget());
@@ -109,7 +113,10 @@ public final class Link {
 
    // tells the server whether we draw the spells or it should go on doing that with particles
    public static void effects(boolean ours) {
-      act("fx", !ours ? 0 : Depths.allEffects ? 2 : 1);
+      act("fx", ours ? Math.max(1, Depths.news) : 0);
+      if (Depths.trails) {
+         act("trail", ours ? 1 : 0);
+      }
    }
 
    static void act(String what, int n) {

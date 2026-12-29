@@ -4,6 +4,6 @@
   "version": "1",
   "environment": "client",
   "entrypoints": {
-    "fabric-client-gametest": ["com.afosiio.depths.Shots"]
+    "fabric-client-gametest": ["com.afosiio.depths.Shots", "com.afosiio.depths.Looks"]
   }
 }

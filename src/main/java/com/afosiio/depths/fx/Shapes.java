@@ -119,8 +119,13 @@ final class Shapes {
 
    // a tapering, bending rod through `n` points (x y z x y z ...), like a rib, a finger or a chain's link
    static void tube(Pen pen, int kind, double heat, double[] p, int n, double w0, double w1, int sides, int seed, int argb) {
+      tube(pen, kind, heat, 0, p, n, w0, w1, sides, seed, argb);
+   }
+
+   // `coat`: how charred bone is, how golden iron is
+   static void tube(Pen pen, int kind, double heat, double coat, double[] p, int n, double w0, double w1, int sides, int seed, int argb) {
       double[][] was = null;
-      pen.kind(kind, seed).args(heat, 0);
+      pen.kind(kind, seed).args(heat, coat);
       double ax = 0, ay = 0, az = 0;
       for (int i = 0; i < n; i++) {
          int a = Math.max(0, i - 1) * 3, b = Math.min(n - 1, i + 1) * 3, o = i * 3;
