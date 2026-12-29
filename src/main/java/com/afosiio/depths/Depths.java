@@ -19,6 +19,9 @@ public final class Depths {
    public static boolean on;
    public static boolean effects;           // it tells us about spells, so we may draw them ourselves
    public static boolean allEffects;        // and about every class's, not just the Mage's
+   public static int news;                  // how much it has to tell: 1 the Mage's, 2 every class's, 3 who wears what as well
+   public static boolean trails;                 // the server can leave the guiding trail to us
+   public static Route route;                    // null: none
    public static Hero hero = new Hero();
    public static FloorMap map;
    public static List<Mark> marks = List.of();
@@ -56,10 +59,17 @@ public final class Depths {
    public record Mark(String kind, String name, double x, double z, float yaw, double life) {
    }
 
+   // the way to go that the server has worked out: points on the ground, about a block apart
+   public record Route(double[][] points, boolean gold) {
+   }
+
    static void reset() {
+      trails = false;
+      route = null;
       on = false;
       effects = false;
       allEffects = false;
+      news = 0;
       hero = new Hero();
       map = null;
       marks = List.of();
@@ -133,6 +143,21 @@ public final class Depths {
 
          marks = l;
       }
+   }
+
+   static void trail(JsonObject o) {
+      JsonArray a = arr(o, "p");
+      if (o.has("off") || a.size() < 6) {
+         route = null;
+         return;
+      }
+
+      double[][] p = new double[Math.min(200, a.size() / 3)][];
+      for (int i = 0; i < p.length; i++) {
+         p[i] = new double[]{num(o, "ox", 0) + a.get(i * 3).getAsInt() / 10.0, a.get(i * 3 + 1).getAsInt() / 10.0, num(o, "oz", 0) + a.get(i * 3 + 2).getAsInt() / 10.0};
+      }
+
+      route = new Route(p, str(o, "k").equals("gold"));
    }
 
    static void loot(JsonObject o) {

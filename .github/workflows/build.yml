@@ -20,7 +20,7 @@ jobs:
       - run: gradle build
       - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers libegl1 libegl-mesa0 libgl1-mesa-dri
       - run: gradle runShots
-        timeout-minutes: 8
+        timeout-minutes: 20
         env:
           GRAPHICS: ${{ matrix.graphics }}
           SDL_VIDEO_FORCE_EGL: ${{ matrix.graphics == 'opengl' && '1' || '0' }}

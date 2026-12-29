@@ -75,8 +75,9 @@ public final class Hud {
          return;
       }
 
+      boolean ghost = mc.player.isSpectator();          // the fallen only watch: the map is all they need
       for (Part p : PARTS) {
-         if (p.place().shown) {
+         if (p.place().shown && (!ghost || p == MAP)) {
             p.render(g, g.deltaTracker().getRealtimeDeltaTicks(), false);
          }
       }
