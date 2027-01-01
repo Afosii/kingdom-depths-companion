@@ -1,6 +1,6 @@
 **Bosses, servants and the fallen.** Pick the file for your Minecraft version:
 
-- **Minecraft 26.1.2**: `kingdom-depths-companion-1.3.0.jar`
+- **Minecraft 26.1.2**: `kingdom-depths-companion-1.3.0+26.1.2.jar`
 - **Minecraft 1.21.11**: `kingdom-depths-companion-1.3.0+1.21.11.jar`
 - **Minecraft 26.2**: `kingdom-depths-companion-1.3.0+26.2.jar`
 - **Minecraft 26.3**: `kingdom-depths-companion-1.3.0+26.3.jar`
